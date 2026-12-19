@@ -76,3 +76,28 @@ export const garage = {
   carBay:5.02, scooterBay:2.087, stopZ:1.841, stopX:.866,
   stopHeight:.111, stopWidth:.55, stopDepth:.161
 };
+
+// Generic Taiwan step-throughs, metres in riding attitude. Local -Z is
+// forward and +X is the rider's right. Axle height is the nominal outside
+// tyre radius. A 110/70-12, for example, gives .1524 + .110 * .70.
+// Nose and end include the two mudguards. The seat datum is the driver's
+// hollow, not the highest point on the passenger pad.
+function scooter(type,length,base,seat,bars,inches,tyres,body) {
+  const [nose,front,step,deck,barY,barZ]=body;
+  const [frontWidth,rf,rearWidth,rr]=tyres;
+  return Object.freeze({
+    type,length,base,seat,bars,inches,frontWidth,rf,rearWidth,rr,
+    rim:inches*.0127, nose,end:nose+length, front,rear:front+base,
+    step,deck,grip:bars*.5-.068,barY,barZ
+  });
+}
+export const scooters=Object.freeze({
+  commuter:scooter('commuter',1.805,1.26,.755,.68,10,
+    [.09,.216,.1,.217],[-.895,-.64,.022,.256,.982,-.346]),
+  sport:scooter('sport',1.845,1.29,.78,.7,12,
+    [.11,.2294,.12,.2364],[-.915,-.65,.038,.271,.995,-.351]),
+  city:scooter('city',1.758,1.25,.74,.654,10,
+    [.09,.208,.09,.208],[-.862,-.625,.016,.24,.946,-.356]),
+  electric:scooter('electric',1.78,1.25,.747,.672,10,
+    [.09,.208,.1,.217],[-.88,-.633,.014,.249,.968,-.338])
+});

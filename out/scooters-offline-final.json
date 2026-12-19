@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "steps": [
+    {
+      "ms": 26
+    },
+    {
+      "ms": 148
+    },
+    {
+      "ms": 84
+    },
+    {
+      "ms": 309
+    },
+    {
+      "ms": 1,
+      "result": {
+        "t": 48.399999999999984,
+        "mode": "replay",
+        "sound": {
+          "state": "running",
+          "muted": false,
+          "paused": false
+        }
+      }
+    },
+    {
+      "ms": 16
+    },
+    {
+      "ms": 61
+    },
+    {
+      "ms": 155
+    },
+    {
+      "ms": 1,
+      "result": {
+        "lift": 10,
+        "mode": "explore",
+        "requests": []
+      }
+    }
+  ],
+  "console": [],
+  "errors": [],
+  "shots": [],
+  "ms": 2399
+}

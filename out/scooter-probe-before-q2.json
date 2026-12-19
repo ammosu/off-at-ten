@@ -1,0 +1,46 @@
+{
+  "url": "/.work/scooter-original.html?floor=1&lift=1&t=35&freeze=1&fill=1&mute=1&hud=0&q=2",
+  "width": 1920,
+  "height": 1080,
+  "buffer": [
+    1920,
+    1080
+  ],
+  "q": 2,
+  "warmup": 2,
+  "duration": 20,
+  "frames": 545,
+  "fps": 27.23,
+  "over20": 396,
+  "refreshOver25": 374,
+  "ms": {
+    "p50": 36.1,
+    "p95": 62.4,
+    "p99": 83.5,
+    "max": 121.8
+  },
+  "refreshMs": {
+    "p50": 33.4,
+    "p95": 66.7,
+    "p99": 83.3,
+    "max": 116.7
+  },
+  "submit": {
+    "p50": 0.9,
+    "p95": 1.9,
+    "p99": 2.2,
+    "max": 121.5
+  },
+  "calls": {
+    "p50": 124,
+    "p95": 180,
+    "p99": 185,
+    "max": 187
+  },
+  "triangles": {
+    "p50": 603686,
+    "p95": 760125,
+    "p99": 772928,
+    "max": 773425
+  }
+}

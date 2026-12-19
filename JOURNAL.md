@@ -376,3 +376,231 @@ There are 45 dated rows in out/timeline and 225 permanent frames. The last is 14
 
 Repeated the 18 fresh loads after the last rebuild. All nine pairs and their archived stills match exactly, from 0 to 49.5 s. Checked the two close views of the step and amber switch at full size. No further changes to the scene. Open dist/index.html to start.
 
+
+
+# Scooter session · 2026-12-19, 18:16–20:12 Taipei
+
+## 18:16 · The first measurements
+
+Read the project notes, the five vehicle files, rendering/batching code and tests. Opened f_092 through f_100. The yellow shield, the white bike diagonally beside the tree, dark bike, red bag, second white bike and the small blue one across the gap are useful landmarks. Preserve them and the moving wagon and red-helmeted rider. At out/timeline/1813_scooter_before_ there are five portrait replay frames t46 through t50 and seven fixed views (side, front, rear, above, along, compact, rider). Reproduce them with node tools/scooter-views.mjs <stage>. All host logs clean.
+
+From two metres the triangular apron has exposed wedges, a floating ignition barrel, and a shelf that cuts through its own mudguard. There is no clear neck below the bars. The flat-ended seat and giant grab handle lead straight to a red lozenge on every bike. Mudguards end in blank rectangles, the rims have solid centres, and the same little exhaust tube protrudes through every tail. From above, bars hit each other. Nearly all the front wheels line up on a ruler. The cream one's face looks like a toy. The passing rider's head looks like a red cylinder with a black band. The machine has an especially small wheelbase. Scaling the old 1.222 m wheelbase by .807–.954 gives only .986–1.166 m. The original did a good job of matching the order of colours in the reference.
+
+Surveyed published Taiwanese commuter, sport, city and electric specifications and side, front and rear photographs. A common flat-deck commuter measures 1795 × 685, axles 1252, seat 755 mm. A sport example has a 1290 mm wheelbase and a 780 mm seat, tyres 110/70 and 120/70 on 12 inch rims. Small city machines are closer to 1748 × 652, 1250 and 738. A small electric example is 1770 × 725, 1235 and 745. I will fit four composite shapes close to these, with no instance scaling. Rider feet and grips need fixed joint locations.
+
+High, 1920 × 1080, real time on the RX 9070 XT. The unchanged development page measured 31.08 fps overall, 41.11 on the street (out/perf-scooters-before-1920x1080.json). Repeated on the original offline build, 32.60 overall and 41.45 street, median street interval 16.6 ms, p95 52.1, worst 754.1, submission median 1.1 ms, peak 303 calls / 840,695 triangles (out/perf-scooters-shipped-1920x1080.json). These rates differ greatly from the previous session. A separate GPU timer sweep at 44–50 s, five samples each, gave medians 1.62, 2.10, 2.29, 2.26, 2.30, 2.21, 2.26 ms. Will repeat with identical probes and check whether pauses recur outside street rendering.
+
+
+
+## 18:25 · First turntable and a full-size row
+
+Built tools/scooter-turntable.html and tools/scooter-sheet.mjs. The old forms at 1816_scooter_before_sheet.jpg expose near-identical tails and the disconnected cowl. New shells at 1820_scooter_form_sheet.jpg and 1822_scooter_silhouette_sheet.jpg use cubic sections, rolled seams, a stepped saddle and separate pressed side panels. The four profiles in src/dimensions.js now drive unscaled geometry. In three-quarter views the first version had a lump below the electric saddle and red reflections on the mirrors. A continuous electric tub and a correction to the material flags cured both. Still missing lenses, switchgear, most trim and cargo. The new wheels have open castings, brake rotors, close guards, swing arms and shocks. Reduced the depth of the board where the mudguard came too close.
+
+The stand code finds the actual low point of each turned tyre, then pitches the frame for 24 mm of lift at the rear on the centre stand. Lean on the side foot is 6.6 degrees. A first spacing check found a handlebar overlap near a tree, two mirror clashes and a far tyre over a grate. Adjusted those slots. The parked fleet now contains 49 kerbside machines and one by itself under the arcade. Widened only the solitary scooter's collision box to contain the full-length body. The first vertex survey of the new layout finds at least 24 mm between neighbouring samples in the same 16 mm strips. Need a more conservative full-triangle test and another pass after luggage and brake levers.
+
+
+
+## 18:34 · From empty fairings to the instrument panel
+
+First production shape pass 1826_scooter_shapes_*, then same twelve views and full turntable at 1832_scooter_fittings_*. Added a small comparison script in tools. The larger tyre fills the opening properly now. Added formed mirror shells with return lips, stalk boots, lever pivots, switches, ridged grips, control cables, key barrel, pocket, analogue dial or LCD, four headlamp treatments, indicators, lower reflector, tail clusters, and fictional stamped marks with two diamonds. Front profile tests found a gap where the wheel well meets the deck. Separated the liner and reduced the toe projection, rechecked 72 wheel and mudguard sweeps. One vertical plate face became a zero-area triangle when projected on the pavement. The light post test now checks the full projected segment in that case, retaining its original tolerance. Actual post clearance exceeded 200 mm.
+
+Compared the turntables with the frontal shots at 48 and 50 s. The white sport now has its smoked brow again. The commuter has too much light on the outer corner of the indicators. The plate initially appeared black due to a collapsed normal at the centre of a radial patch. A fan of real triangles fixed that. Mirror flashes and the striping through every lamp are too strong, and the unoccupied seats and mostly smooth plastic still look new. Next, materials, contact shading and belongings. The passing rider is still the original in these shots.
+
+The 1,485,364 byte standalone page passed npm test and both render jobs, no console errors. Five GPU samples per whole second 44–50 gave medians 3.26–4.69 ms. A full unaccelerated landscape High probe run on its own recorded 60.01 fps overall and 59.99 fps on the street, p95 street 17.8 ms, max 18.3, zero street intervals over 20 ms. Higher triangle count (1,146,333 peak street). I saved the original dist file before rebuilding. Repeating its baseline alone to check the earlier slow run.
+
+
+
+## 18:42 · Different materials in one draw
+
+The unmodified production page from .work/scooter-original.html again showed irregular frame intervals, 30.44 fps overall and 42.37 on the street (out/perf-scooters-baseline-1920x1080.json). Keeping the whole set of reports. An additional sustained Explore probe will separate the cost of looking at the vehicles from the rest of the ride.
+
+Split the scooter finish from the car paint shader. Traced shop and soffit highlights against planes, softened black plastic, added wear at the outer mat and on the driver’s pad, directional tyre tread and split orange, red and clear lens materials. The first result showed very bright tyre shoulders and a dark apron line cutting the indicators. Darkened the feet of the wheels, reshaped the join, added painted panels over the sport grips. Restored paired glows on the blue machine and glare on the open red commuter using its turned headlamp. Kept the 44–50 s lamp order and original pools of damp air. Still need personal effects before the group looks like a busy street.
+
+
+
+## 18:48 · Personal effects and a reflection bug
+
+Compared 1842_scooter_materials_* with 1847_scooter_personal_*. Built a bolted carrier, two-part lockable case, lamp variants including the small pair on the cream electric, mirror helmet and dropped strap, spare helmet on the back pad, mesh seat cover, phone cradle, carrier bag and folded cape gathered at the grocery hook, and a wire basket. The black and white pair, yellow shield, case, rack and red bag now line up much better with f_097. The new cargo, seats and errands sheets show how each addition is supported. Changed the registration stamp construction and made the rail one smooth continuous tube. Moved a blue commuter forward 71 mm when its box went beyond the end of the bay. Adjusted the two tight pairs after checking the wider rails.
+
+Both production builds passed npm test and the render jobs. Visual inspection of the 1847 along view revealed a black rectangle reflected in the paving. The basket floor had 16 zero normals at a collapsed ring. Replacing those quads with a fan of triangles cleared the defect in the exact same shot, .work/fansmooth_along.jpg. Added a test for unit normals on all parked meshes at every LOD. A new supplemental twenty-second close pass, node tools/scooter-probe.mjs, measured 27.23 fps for the original production page, 25.78 for materials on High, 1920 × 1080. Suspect substantial run-to-run variation and want to reduce peak submission counts in any event. Next up, riders, lights, wheel motion and performance.
+
+
+
+## 18:56 · Traffic on full-size wheels
+
+Migrated the twelve moving scooters to the new geometry and rider rig. All four families appear and two runs take a passenger. Measured lens centres now drive the moving halos and the position and height of the lamp reflected in the road. The chassis banks around its contact line. The shader rotates only the wheels and rotors by travelled distance divided by each actual radius. The 1853_scooter_details_rim0 through rim2 exposures are 13 ms apart. Compared the registration of the fork, tyre, rotor and spokes. Checked the full 1853_scooter_traffic_* production series against 1847, as well as the solo and two-up turntables. Kept more detail on helmets, shoulders and sleeves as these are visible over the parked line. Darkened the driver's trousers, connected the round lamp to the handlebar cover and fixed an open end on the cheaper grips.
+
+Added tests/commuters.mjs to npm test. 24 cases for the four machines at three resolutions both solo and with a passenger. Sampled sole contact within 1 mm, clearances 25 mm at the toes, 66 at the knees and 13 between knuckles and brake levers. The basement now uses the same low meshes with its original overhead swatches. Removed the old fairing, rider and steering implementations. Checked again in the browser. All garage vehicles still inside bays, nearest combined envelope 54 mm.
+
+Timing varied on the same original file. Consecutive 20 s High street passes of the 18:53 build and the archived original at 1920 × 1080 both returned 1,201 frames at 60.00 fps with no intervals over 20 ms. The existing whole-replay probe immediately after this also returned 60.00 on the street for both (396 frames each), p95 17.9 vs 17.8, peak 18.6 vs 18.2 ms. Raw results in out/perf-scooters-traffic-1920x1080.json and -control-1920x1080.json, plus out/scooter-probe-traffic-q2.json and -rerun-q2.json. GPU medians from the 18:53 build 1.63–2.34 ms. At the closest point the new street has 1.24 million triangles vs 841 thousand originally. Identified a problem with instancing. Dividing the groups by seven-metre chunks left only one pair able to share a draw. Will group by model, pose and actual distance instead.
+
+
+
+## 19:06 · Instancing and close inspection
+
+Distance is now resolved for each individual rather than the nearest member of a seven-metre chunk. Repack transforms only when a matching model crosses a LOD boundary. Sampled a range of views and qualities. 23–37 batches before view culling for all 50 parked machines, previously 49. Distant models now around two thousand triangles, a quarter of the middle tier or less. Verified the three levels in the 1858 sheets and repeated all twelve fixed production shots. No errors. GPU medians 1.57–2.31 ms. Some multi-instance bounding spheres straddle the view. Looking straight out, the actual draw count including the rest of the scene sometimes went up slightly, despite fewer submissions for the fleet as a whole.
+
+Added tools/scooter-walk.mjs to see details at walking height along the street. The left cable disappeared into the leg shield, the LCD was blank flat grey and the rear lamp housing broke through both rear wings in a black triangle. Rerouted both cables, added an instrument mask and telltales, a small wind deflector and a common cut line for the painted panel and tail lenses. The stepped lamp housing now follows the lenses round the tail. Tried a checkerboard reflector under the headlamp cover. Too regular, so narrowed the silver facets and added a shadowed bulb socket. The electric has a rounder lower lip, narrower shoulders and rubber steering boot. Sweeping the steering assembly at six different angles found a 5 mm front fender clash on the cheapest electric. Changed the underside of the shield and all 72 combinations are clear. The rack scooter in f_097 has a particularly bright front rim. Added turned lips and bright spoke faces to some castings. The 48 s crop shows the little arc of silver now. Added local abrasion, faded plastic and some variation between the distant rows.
+
+
+
+## 19:15 · Road test and cars
+
+1906_scooter_roadwear and 1907_scooter_check cover the production replay, the turntable, the twelve fixed comparisons and 12 extra walking views. I like the change in the chrome lip, red cut line and dark rubber boot. The small instrument cluster is legible but the lens facets still look regular close up. Archived five frozen 720 × 1280 views from the original and compared them with the new file. At 0, 9, 23.5, 35 and 41 seconds all five PNG pairs had identical SHA-256 hashes.
+
+With the scooters in good shape I took the optional car pass. 1909_scooter_beforecars includes a wagon, a saloon, detail of a wheel on each, and two garage angles. In the original the wheel opening had a point, the thin spokes stuck out and the front glass, roof and door panels met at odd angles. The short wagon's spokes also rotated around a point 109 mm ahead of the actual hub. Replaced both body meshes with a sampled lower shell, true openings, inner wheel wells and folded lips, profiled tyres and 17-inch cast rims, a taller cabin with shared rails and continuous curved glass, wraparound multi-element lights and bumper openings. Shifted the hub centres for the compact wheelbase. Uses the same invented stamped alphabet on the car inserts. No timetable or building changes. The first shots showed an extra black seam along the A pillar, too much dark glass and detached door seams. Corrected the post join and brought the reveals around the shoulder. Wheel stops have at least 34 mm clearance. Will tidy the upper rail and rear hatch then photograph the street again.
+
+
+
+## 19:26 · Optics, fenders and the moving wheel
+
+Rebuilt and checked the cars at 19:17. Both axles, four contacts, unit normals and arch clearance now covered in tests/garage.mjs. The 1917 set shows more of the passing wagon's roof and shoulder at 48 s with unchanged timing. The rear hatch finally connects to the lower bumper. Comparing the two street cameras with f_097 and f_100, the row reads in the right colour order. The replay exposes more pavement and different parts of the parked bikes. Left camera and pavement alone.
+
+At 0.8 m the unlit headlamp had a conspicuous checkerboard and oval socket. Moved the glints to irregular courses on a curved reflector, separated the clear outer reflection, put a dark socket and a metal tab in the bowl, narrowed the amber glow into the bulb. Looking from the side exposed an almost black straight tube behind the city headlight. Wrapped its glass in a painted bezel tied into the switch cover, corrected the bevel normals and added a squarer lamp to a few utility machines. Broader, rounded apron on the city, its own shallow curving rear panel with a stainless rubbing strip, cooling slots on sport and utility. Full production views in 1922_scooter_optics and an extra eight-way sheet with rack, shopping bag, mesh cover and paired lamps. The High 20 s street traversal on that build held 60.00 with no intervals over 20 ms and a 17.8 ms p95. GPU medians 1.61–2.39 ms from 44–50 s.
+
+Following the sand-jacket rider at hub height showed a 20-sided tyre, a uniform band where the brake rotor should be and an overly simple drive. Increased moving near tyres to 32 sides, kept drilled discs with a brushed finish, brake hose, caliper, fork reflectors and cooling intake at this range. Added a thin edge to the visors, hems and shoes. Swivelled the hanging black helmet so its strap shows. New tests/steering.mjs checks frame versus wheel and mudguard triangles at every parked angle, plus straight ahead and the alternate apron. Tested against deliberate interferences during development.
+
+
+## 19:40 · Note from the project owner (not written by the session)
+
+The owner has supplied a daytime photograph of a typical Taiwanese kerbside scooter row: `reference/owner/street_row.jpg`. Open it with the image viewer before the next change to the scooters and compare your side and rear views with it. What it shows that the current models lack: one long, smooth painted side panel that runs unbroken from under the seat to the tail (not separate folded plates); a slim front with a narrow apron; a large red tail-lamp cluster wrapping the tail; long flat black seats; mirrors on tall thin stalks; bikes parked nose to the kerb, tails to the road, in painted bays, almost touching; mostly silver, white, black and dark red with one blue and one cream retro round-bodied one; a windscreen and a top box here and there. Use it for shape only: no plates, signs or brands from it, and do not copy it into `out/` or `dist/`.
+
+
+## 19:38 · Another look from the road
+
+1932_scooter_finishing includes the five replay frames, seven kerb and traffic views and eight closer views on the road. The moving wheel is rounder, and the drilled rotor shows through the spokes. First try at a fork gaiter went into the narrowest point of the leg shield at full lock. Shortened the boot to end with the slider. Wheel sweep, standing, seated and garage tests pass. The 20 s pavement probes at both lower qualities returned 1,201 frames, 60.00 fps and no intervals over 20 ms. Made a comparison page for the fixed cameras with a split line, original images, paired frames and keyboard controls. Checked three window sizes on the host.
+
+Found the owner's new reference and viewed it in place. Compared the single continuous side skin and very flat dark seats with the 19:32 side view. The pointed white slash and secondary crease make the utility scooter too sculpted, the high back of the saddle breaks the side line and the indicator occupies a lot of the return of the rear lamp. The bars in the new picture feel quite delicate too. Will work on the common petrol bodies and an occasional screen. The reference is for shape only. The replay pavement and fixed markings must stay as they were.
+
+
+
+## 19:46 · Unbroken panels, swept lights and bolt-on screens
+
+I reshaped the two larger petrol side covers into single continuous surfaces, starting nearer the front of the storage bucket. The three slash vents only remain on sport. Narrowed the apron on the two larger bodies, softened the seat step, lengthened the cushion and tucked a painted bridge between the two rear shoulders. Larger red lenses now wrap around the sides, with amber separate and lower. Lowering the seat brought the lower edge of the small scooter's light too close to the plate bulb. Replaced its boxy hood with a smaller rounded pressing. Gave the small city bike and electric slimmer stainless rails, sport a pair of tapering blades and combustion bikes an inner splash liner. Rechecked standing height and steering. The 19:41 build's twelve comparisons are in 1941_scooter_fairings.
+
+1944_scooter_glazing followed with five transparent windscreens in the row. The pane is drawn after the opaque bike in its own group, pitched and steered along with the fork. At close range I found a gap in the screen's top rim and a black socket pushing through the silver on a mirror. Closed both, rounded the switch pods and added tiny scale numerals, counter wheels and a range display. From the road at 3–5 m the mirrors reflected shop windows in little triangles. Replaced the faceted approximation of the reflective side with the actual slope of the glass at each vertex. The same view showed the inner support poking through the yellow tail at middle detail. Lowered it and rounded the rear seal. Looking low along the line still showed nearly polygonal capped exhausts. Now tuning the bore and metal lip.
+
+
+
+## 19:55 · Two reds at the last turn
+
+1947_scooter_returns, 1948_scooter_roadside and 1952_scooter_visors cover all the fixed views plus both ends of the walk, two lines of tails at a similar angle to the new daytime reference, and a run low beside the wheel. At this distance the end of the silencer looked like a stack of flat discs. Checked the revised rolled lip, dark bore and three fasteners at 0.8 m. New vents project over a dark inset on the crown and chin of the helmet. Rechecked front and rear spokes 13 ms apart. Added assertions in tests/night.mjs for the two stationary spindle centres, the swept radius of all rotating parts and the opaque and transparent index ranges.
+
+Compared f_097 and f_100 at higher magnification. There should be a light to one side of both reds, then the cream twin lamp, tan round lamp and blue at the tree. Moved the ignition one bay across, gave the older red machine a small silver vent on its nose and increased amber on the blue one. The first arrangement put the handlebars of the two larger commuters inside the clearance margin. Moved the neighbouring one 54 mm along and backed it onto the centre stand. Tests pass. Both the 19:52 and 19:54 production sets loaded cleanly.
+
+On the original archived HTML, the fresh 19:45 measurement gave 60.01 fps on the street, 17.8 ms p95 and no intervals over 20 ms. For the 19:47 build I measured 60.01, 17.7 ms, also no misses, with 323 draws and 1,549,354 triangles at peak. Checked low and medium photographs again. Kept the higher moving wheel and rider detail at the current ranges. Both 120-time repeat tests on the 19:54 build were exact. tools/offline-test.mjs rejects literal loader strings in a fresh build. The optional scan feature imports a Three.js loader that contains both fetch and a data URL prefix check. Left that work and test untouched. Independently ran the runtime part with the inline-only browser policy, both default modes and sound worked with zero resource requests.
+
+
+
+## 20:04 · Final build and street measurements
+
+The final npm test and npm run build started at 19:57. The production document is 1,494,925 bytes and matched the 19:54 build byte for byte. All 54 views in out/timeline/1957_scooter_after_ completed with no page errors. Reviewed the fixed twelve, the eight-angle sheet, both sets from pavement height and the road, moving detail and parked and passing cars. The four silhouettes are easiest to compare at 90 degrees. The black helmet, chrome rack, mesh seat and turned forks are clearest looking along the kerb. From the road the side moulding runs to a single rear light cluster and the big handles no longer repeat. The headlamp order at the final turn now agrees better with f_100. The comparison page links to the new set. All 23 pairs decoded at matching dimensions.
+
+Full-speed runs on the RX 9070 XT, High, 1920 × 1080. These are callback intervals for the street alone from the existing tools/profile.mjs, then a 20 s independent traverse at walking height. Times below are in ms. The replay includes all mirrored passes and post-processing.
+
+Run | Frames | FPS | p95 | Max | Intervals above 20 | Peak draws | Peak triangles
+:--- | ---: | ---: | ---: | ---: | ---: | ---: | ---:
+[Original street, repeat](out/perf-scooters-matched-1920x1080.json) | 396 | 60.01 | 17.8 | 18.7 | 0 | 304 | 840,695
+[Updated street](out/perf-scooters-after-1920x1080.json) | 396 | 60.00 | 17.7 | 18.6 | 0 | 323 | 1,554,142
+[Original walk, repeat](out/scooter-probe-matched-q2.json) | 1,201 | 60.00 | 17.7 | 18.7 | 0 | 187 | 786,759
+[Updated walk](out/scooter-probe-after-q2.json) | 1,201 | 60.00 | 17.7 | 18.5 | 0 | 222 | 1,612,697
+
+The first trial of the original offline file averaged 41.45 fps on the street. That same archive returned to 60 in several separate runs. This is not evidence of a speedup. The GPU has more work to do. For seconds 44 through 50 the [old GPU medians](out/gpu-scooter-before.json) were 1.62, 2.10, 2.29, 2.26, 2.30, 2.21, 2.26 ms. The [new medians](out/gpu-scooter-after.json) were 1.61, 2.13, 2.33, 2.34, 2.42, 2.26, 2.37. Each is the middle of five non-disjoint samples after warm-up. The normal [1080p run with sound and controls](out/playback-scooters-after-1920x1080.json) completed all 3,001 intervals at 60.00 fps. Both [Medium](out/scooter-probe-after-q1.json) and [Low](out/scooter-probe-after-q0.json) walks returned 60.00 with no misses. Low uses 1344 × 756 internally here.
+
+
+
+## 20:08 · Replay comparison and an actual walk
+
+Compared 13 pairs every half second from 44 through 50 against the archived original, including both doors opening. Visible changes follow the vehicles, lamps, contact patches and reflected light. In the four full seconds from 46 through 49, the first 230 and last 370 rows of the portrait frames showed no colour differences over five levels in any channel. At 0, 9, 23.5, 35 and 41 the original and production PNGs matched exactly.
+
+Checked dragging, keyboard controls and the 23 pairs in [the comparison page](out/timeline/scooters.html) again at 1424 × 864, 390 × 819 and 860 × 405. Moved the replay thumbnail crops to show the scooters. The 120-time repeat check matched every channel at both resolutions on High. Low also passed in both orientations. Medium portrait passed. At Medium 1080p a repeated seek to 47.5 sometimes changes a 6 × 7 pixel patch by up to 10 levels. Inspected the patch at 4×. It is the yellow sign across the road behind the tree, above the car roof. The same seek sequence on the original file changes up to 7 × 7 pixels in that very spot by up to 10 levels. Left the background alone.
+
+The [portrait High](out/perf-scooters-after-720x1280.json), [1080p Medium](out/perf-scooters-after-medium-1920x1080.json) and [1080p Low](out/perf-scooters-after-low-1920x1080.json) production runs measured 60.01 fps each on the street. Peak street triangles in the three runs were 1,128,180, 935,335 and 642,801 respectively. None of the street intervals exceeded 20 ms.
+
+In the production page entered Explore at 1F with the HUD and sound running. Used W, A, D and C from inside the lobby. [At the doors](out/timeline/2007_scooter_explore_doors.jpg) the bar ends on the under-cover bike just clear the stripe. The arcade collision stopped me at X 0.991. I stepped around it and reached the line at Z 9.471. The player stayed at that limit while sidestepping between X −4.06 and 4.85. [Crouched at the yellow bike](out/timeline/2007_scooter_explore_sport.jpg), the tuck of the helmet strap behind the lamp and the difference between the two shields are clear. Saw a pair on a scooter in profile in [the gap by the tree](out/timeline/2007_scooter_explore_row.jpg). The switched-on white lamp blooms quite strongly at arm's length. The eight views in 2007_scooter_explore_ had sound throughout, no errors and no failed requests.
+
+
+
+## 20:11 · Release check
+
+The README now links directly to the last six seconds and to the pavement beside the white sport scooter. Opened both links on the host. The Explore view shows the front wheels and stands, a helmet and the yellow electric scooter together. The [normal portrait playback](out/playback-scooters-after-720x1280.json) completed 3,001 intervals at 60.00 fps with audio. The [source page](out/perf-scooters-dev-after-1920x1080.json) recorded 60.01 fps on the street at 1080p. In a second full GPU sweep with seven samples at each of 52 camera positions, the highest street median was 2.43 ms at 48 s.
+
+Ran npm test again. All suites passed, including all steering angles, contacts on both stands, 24 seated poses and the 105 garage vehicles. Rebuilt dist/index.html. Its SHA-256 is identical to the file used for the performance runs and the after pictures. Reopened it on the render host and matched the 12 fixed photographs and the 32-view sheet byte for byte. All 12 development captures matched too. Rechecked sound, replay and walking with external requests denied. The optional visitor loader still triggers the separate static string check described above.
+
+[Before and after](out/timeline/scooters.html) covers the riders, parked scooters, replay, four shapes and cars. The [close view](out/timeline/1957_scooter_after_front.jpg) and [last frame](out/timeline/1957_scooter_after_t50.jpg) show the same machines in two very different lights. Limitations at close range include fixed passenger poses, simplified reflections of nearby lights in mirrors and some repeated hardware on the small petrol models. The replay path, building and lift stayed in place.
+
+Last check at 20:11:49. Opened all seven fixed street views on Low from the rebuilt file. Softer spoke and exhaust edges, still distinct seats, fronts and lamps. Clean host console. All 37 local links checked in the new documentation resolve.
+
+# Scooter session extension · 2026-12-19, 20:12–21:12 Taipei
+
+## 20:14 · Side-by-side comparison
+
+Opened the owner's daytime photograph in place, then put it alongside the 19:57 side, rear, along, front and road views in memory. The upper edge on the white bike ends in a sharp notch behind the strap. The side narrows into a separate black bucket at the front and a stub under the rail. The long reflection has a kink halfway back. At the far end of the row the painted side has only five by three cells, and averaging across them changes the highlight when the level switches. The upper painted return has its own hard edge. In the photograph a single line of light can travel from beside the rider all the way around the lamp.
+
+Checked f_096–100. The camera sees aprons and front wheels. From the road we should see tails, as in the photograph. The pair diagonally parked at the tree, the yellow, the single blue and the warm ivory twin lamps are useful anchors. Will keep those and tune the rest of the row after reshaping the side, nose, rear optics, seat and mirrors.
+
+Saved the previous production file in the scratch space and ran [the existing probe](out/perf-scooters-extension-before-1920x1080.json) at full speed. High, 1920 × 1080 on the RX 9070 XT, 396 street intervals, 59.99 fps, p95 17.7 ms, maximum 18.5 ms, none above 20 ms. Peak 323 draws, 1,554,142 triangles.
+
+## 20:24 · Rolling the paint into the saddle and closing the arch
+
+2015_scooter_study adds four angles to the fixed row using --profiles, including a shot down the line with a longer lens. The old upper return was a strip of triangles separate from the side, with a lighting normal change of about 50 degrees. Replaced both with a single cubic B-spline surface and a cross section that turns continuously over the shoulder and rolls back into the tub at the bottom. Tangents for smooth paint are evaluated on the curved mould at a constant interval. The tip no longer gets cut off on a mathematical plane. The reflection of the windows falls away as the ray looks straight down the road.
+
+2016_scooter_softside looked too thick above the footrest. 2018_scooter_waist rose over the drive and showed the upper part of the spring. In 2019_scooter_roll the leading corner was too pointed. 2020_scooter_longbody is the middle ground, with some shade in the returns. The electric body has its own smooth closed section. Checked all 32 turntable positions and the row against the owner's photo in memory for each change. Rebuilt and checked the production page. Noticed that the lower curve still needed more samples on the far model. Raised the count to 11, 16 and 22 intervals. New tests/scooter-sides.mjs fires 25,668 rays at the actual paint and checks that all hits across each side belong to a connected group. Across the petrol profiles the worst High p95 is 0.78 mm from the mould and 2.34° from its normal.
+
+2021_scooter_hugger brings the front crown to 16 mm above the rubber with a 3 mm edge, 19 mm on the coarsest. In 2023_scooter_throat the leg shield is narrower, swept at the bottom and closer to the bar cover. Steering and foot clearance tests green. The close three-quarter view exposed the upper fork tube through the sport apron when steered. The two electric variants still need distinct lamp shapes. Next, resolve the fork bridge under the apron and match f_098 and f_100 more closely.
+
+## 20:35 · The fork and the rear corners
+
+2026_scooter_yoke moves both upper fork ends below the leg shield. A narrow central stem goes up through the closed underside. The 2027_scooter_narrow and 2029_scooter_legshield sheets show the new apron width, slimmer headstock, smaller rounded handlebar cover and tucked fender. The yellow bike now has a low inset lamp and the ivory one has twin round projectors, corresponding to the two different faces seen near the end of the clip. Ran the five fixed replay views through the build. The steering test now sweeps the actual guard too. This caught the sport tyre peeking through its front edge on Low, which needed a little more room in the flare.
+
+From the street, the 19:57 tail lamp looked pinched above the plate. 2031_scooter_wrap extends it continuously round both corners, with a gasket and a painted upper return. In the comparison with the owner's row, every back now looked too alike. 2032_scooter_prism varies the shape of the upper and lower edges, signal placement and reflector optics. The city lens has a silver rim, the utility one broad amber corners and the little electric a thinner bar. Raised the plate mounts. Saw an ANGLE warning on the new lens branch and noticed the halo location was averaging in the side returns. Separating the two optic functions and aligning the halo to the centre of the tail before moving on to the seat.
+
+## 20:42 · Black vinyl, steel supports and glass
+
+The build in 2035_scooter_ruby logged no warnings or errors. Compared the moving rear, side and tandem shots with the parked row. The red glow stays behind the lens when the scooter moves across the camera. At 134° in the close turntable the rear rail boots looked like round beads hovering over the paint. The black trim beneath the sport lens also poked through the top at the centre.
+
+2036_scooter_saddle lengthens all four black benches and brings the passenger steps down to 22, 38, 16 and 14 mm. The full driver's seat heights and wheelbase dimensions stayed fixed. 2037_scooter_rail lowers and thins the grips and shapes the rubber collars in the shoulder. The paint now covers the middle above the sport lens. Sectioning the scooter exposed a gap up to 54 mm behind the seat nose on the smallest bike. 2038_scooter_hinge brings the hinge end of the bucket up into the pad. The side projection closes on all four models at all three resolutions. 2039_scooter_gussets moves the mounting pads away from the edge of the vinyl. Checked the crossings of the rail, brace and shoulder, then attached the two front ends of the carrier to the rail too.
+
+2039_scooter_stalks uses 7.3 to 8.2 mm stalks on the close model, running to glasses 287–320 mm above grip height. The helmet follows the raised mirror. 2040_scooter_glints adds the reflected upper windows to the curved glass and darkens unpowered red lenses. Compared each 32-view sheet, side, rear and both rows with the daytime shape reference. The glints now vary with the glass angles. 2040_scooter_cushion rechecks production, including all five replay times. Added silhouette checks at 149 sections per body and detail level plus seat length, rear pad height, mirror positions and lens return. Measured the existing parking. The black and white pair are already close but some gaps further along exceed 200 mm. The yellow bike appears more oblique than in f_098.
+
+## 20:49 · Two painted bays, then the palette
+
+The white lines are already in the ground shader. Kept them and the floor, trees, posts and camera unchanged. Measured each machine's full projected geometry down to the levers and the stands. With the first layout the diagonal on the yellow scooter squeezed the next pair of grips. Moved them apart and staggered the front axles. 2042_scooter_packed brings the nine-bike group up to ten and turns all the reversed machines. The three distant runs leave extra space to the left of the scooters on side stands. Fifty at the kerb, one under the canopy. The new orientation assertion and all the existing clearances pass.
+
+Compared f_098, f_099 and f_100 to 2043_scooter_packed and the next two close sets. 2044_scooter_lineup squares the blue bike up to the camera, turns the pair of small reds slightly and puts the black top box on the low-headlight electric beside the yellow one. 2044_scooter_bays checked on the rebuilt page. 2045_scooter_wine puts one cobalt scooter, a warm ivory one and the video’s yellow accent in a fleet of black, silver, white and dark red. Tried 23 more angles around the bays. Fresh silver still looked chalky in the arcade. 2046_scooter_metallic adds a softer reflection under the lacquer on silver. The light now sweeps down the whole flank.
+
+2047_scooter_ivory and the close turntable revealed a cream handlebar cover like an extra lump on the retro scooter. Kept the chrome trim and raised projectors, changed to a shallow dark instrument surround and ran beading round the shoulder of the apron. The 2048_scooter_bead row is much closer to the dark caps in f_100. Steering test now includes the twin-lamp mould. Added set=kerb and set=utility to the turntable to check the street colours, angles and luggage as well as the neutral base shapes. The owner's photograph was compared in memory only.
+
+## 20:58 · A closer look below the paint
+
+2049_scooter_four checked the built row again. A front disc still read as a flat circle from the arcade. 2050_scooter_disc adds the raised rings on the sidewall, 48 divisions round the close tyre and 3.6 mm of thickness at the edge of the brake. The 2051_scooter_axle view at 935 mm revealed square vent holes. 2051_scooter_drilled and axle2 show staggered round holes, the carrier and its fasteners. Compared both cheaper resolutions in the audit sheets, then the three moving rims 13 ms apart, the rider and the 32 passenger views.
+
+2052_scooter_frontseam and lowerseam exposed a chopped strip of rubber on the forward end of the white panel and white paint in the toe pocket. Narrowed the nose of the storage bin by 8–9 mm, ran the seal under the pad and extended the floor rubber up the inside. 2053_scooter_joint and both ends sheets checked the result. The vents in 2054_scooter_slots follow the actual curved front of each bucket. Rebuilt for 2055_scooter_rolling. The 20-second High walk gave 60.00 fps, p95 17.7 ms, max 18.3 ms with 2,086,967 triangles and 224 submissions at peak. Compared again with the owner's shape reference. Added four Details pairs to the gallery for the second pass and decoded all 27 comparisons in Chromium. The 2058_scooter_pocket close view caught one more irregular line where the city bike’s black inner mould meets the red fairing. Trying a continuous trim joint there.
+
+## 21:04 · Final build, photographs and pavement checks
+
+The 2058_scooter_return close-up has a single uninterrupted paint boundary on the inside of the city apron. The overlapping inner shell is now the same black as the back of the fairing, with trim running exactly along the joint. Checked the four rows of 2058_scooter_liner against the owner's shape reference, the 2059_scooter_junction replay frames against the video and five further sheets for the two colour and luggage sets, the left lean, the riders and the passengers. The glasses catch the overhead light even in the cheaper side views.
+
+Rebuilt dist/index.html at 21:00:37. npm test passed including the steering sweep, both stands, 24 riding poses, continuity and normal checks on the painted sides. The 1,503,244-byte result matched the preceding build byte for byte. All 58 final PNGs are in out/timeline/2101_scooter_after_*. The gallery links the exact 18:13 poses and times to these. Details compares four additional 20:15 views. Checked all pictures, including the three wheel angles and the 10 car views. In the last full-height frames the white and black pair, the low yellow light housing and the blue and cream fronts survive the motion blur. The red lenses are easier to see from the lane. The moving figures are still posed, especially the passengers. No part of the owner's photograph went into the output.
+
+High on the RX 9070 XT at 1920 × 1080, street intervals only, using the same real-time tools/profile.mjs probe.
+
+Build | fps | p95 ms | max ms | over 20 ms | peak calls | peak triangles
+--- | ---: | ---: | ---: | ---: | ---: | ---:
+[Original repeat](out/perf-scooters-matched-1920x1080.json) | 60.01 | 17.8 | 18.7 | 0 | 304 | 840,695
+[Start of extension](out/perf-scooters-extension-before-1920x1080.json) | 59.99 | 17.7 | 18.5 | 0 | 323 | 1,554,142
+[Final](out/perf-scooters-final-1920x1080.json) | 60.01 | 17.8 | 18.6 | 0 | 327 | 1,988,230
+
+The original 41.45 fps trial with the 754 ms interval remains in the log. These are matched 396-frame samples. The whole final run averaged 60.02 over 3,001 intervals. The 20-second pavement sweep at [High](out/scooter-probe-final-q2.json), [Medium](out/scooter-probe-final-q1.json) and [Low](out/scooter-probe-final-q0.json) measured 60.00 fps at each setting. No intervals over 20 ms. Peak geometry fell from 2,086,967 to 1,620,828 to 999,999 triangles. Low rendered at 1344 × 756 in the same 1080p window.
+
+## 21:11 · Walking out, repeat photography and handoff
+
+Replayed through the actual controls with sound at [1920 × 1080](out/playback-scooters-final-1920x1080.json) and [720 × 1280](out/playback-scooters-final-720x1280.json). Both reached 50 s at 60.00 fps over 3,001 intervals. The [Medium](out/perf-scooters-final-medium-1920x1080.json) and [Low](out/perf-scooters-final-low-1920x1080.json) street runs averaged 60.00. [GPU times](out/gpu-scooter-final.json) at each whole second from 44 to 50 were 1.64, 2.18, 2.41, 2.45, 2.54, 2.34 and 2.42 ms, medians of five valid samples after warm-up.
+
+The eight 2107_scooter_explore photographs follow actual key input through the doors, up to the arcade scooter and along the parking edge, including crouching. 2109_scooter_crossing pairs differ in camera position by just 2 mm across the near detail switch at 3.16 m on High and 2.35 m on Medium. Fine grooves on the transmission cover and brake holes disappear there. The four body outlines hold. Across twelve close petrol panels, the largest individual panel p95 error against the curved mould was 0.75 mm in position and 2.29° in normal direction, rounded up. Measured the four seats at 809, 810, 775 and 809 mm and the red lamp returns at 227, 254, 208 and 220 mm.
+
+The five pre-street frames at 0, 9, 23.5, 35 and 41 s matched the original PNGs exactly. Compared 13 pairs at half-second intervals from 44 through 50. The changes follow the vehicles, reflections, shadows and light spread. Every High and Low repeat matched at 120 samples in each orientation. Medium portrait matched too. At Medium 1080p the old sign flicker at 47.5 s remains, 6 × 7 pixels on this build, 7 × 7 in the same check on the archived original. Left the sign and scene alone.
+
+The turntable and all street photographs reproduced exactly. In the two extra basement angles, five pixels in garage and six in aisle varied by a single colour level. The optional loader still fails the separate offline-test.mjs literal string check. The [browser check](out/scooters-offline-final.json) denied every subresource, found zero requests and passed for replay, walking and sound.
+
+The 2110_scooter_readme pictures check both README entry points. All 27 gallery pairs decoded at matching dimensions. Made camera choices visible on a 568 × 320 landscape screen and rechecked dragging, keys and all series. Rebuilt again at 21:11 with the same SHA-256 as the timed file. npm test passed. Reopened production, checked all 16 fixed views byte for byte against 21:01 and verified the 18 local links in the vehicle section. No console errors or failed requests.

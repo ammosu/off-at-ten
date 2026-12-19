@@ -10,13 +10,19 @@ export function oncoming() {
   const mobile=Array.from({length:roadSlots},()=>new T.Vector4(0,0,0,0));
   return {
     uniform:{value:centres},road:{value:mobile},
-    read(fleet,quality) {
+    read(fleet,quality,fixtures=[]) {
       let i=0, k=0;
       for(const {x,z,col,scooter,velocity,type} of fleet) {
         // Centres and signed half-lengths drive wet-road reflections.
-        const length=scooter?.714:type==='wagon'?1.854:2.051;
-        const glow=quality===0?0:scooter?.673:1;
-        mobile[k++].set(x,z,Math.sign(velocity)*length,glow);
+        const optics=fixtures[k];
+        const length=optics?(optics.stop[2]-optics.head[2])*.5:
+          scooter?.714:type==='wagon'?1.854:2.051;
+        const direction=Math.sign(velocity);
+        const centre=optics?x-direction*(optics.stop[2]+optics.head[2])*.5:x;
+        // For a single-track vehicle W records the mounting height,
+        // whether the headlamp is low in the apron or up at the bars.
+        const height=optics?.head[1]??(scooter?.673:1);
+        mobile[k++].set(centre,z,direction*length,quality?height:0);
         if(scooter||z>NIGHT.median||i===slots)continue;
         // One car has cooler replacement lamps, the others old halogens.
         const blue=col===0x2b2e39;
@@ -79,10 +85,11 @@ export const wetRoadLight=`
       bool scooter=abs(car.z)<1.;
       float side=scooter?.0:.683;
       bool front=d.x*car.z<.0;
-      float width=abs(car.z)*(front?1.:1.045);
+      float width=abs(car.z)*(front||scooter?1.:1.045);
       float face=abs(d.x)-width;
       if(face<-.014) continue;
-      float height=front?.562:.727;
+      float height=scooter?(front?car.w:.693):(front?.562:.727);
+      float power=scooter?.673:car.w;
       float fwd=front?1.:.0;
       vec3 point=vec3(sign(d.x)*face,height,d.y-side);
       float spec=roadGlow(point,ray,spread);
@@ -90,12 +97,12 @@ export const wetRoadLight=`
       float reach=smoothstep(.0,.662,face)*(1.-smoothstep(7.,11.,face));
       float d2=dot(point,point);
       vec3 color=front?vec3(1.0,.843,.691):vec3(1.,.039,.023);
-      light+=color*car.w*reach*(.699+1.478*fwd)*spec*ripple;
+      light+=color*power*reach*(.699+1.478*fwd)*spec*ripple;
       // Warm splash where the cut-off of the dipped beam meets the lane.
       float falloff=1./(1.+d2*.083);
       float beam=1./(1.+pow(abs(d.y)/(.808+face*.21),4.));
       float fan=reach*falloff*beam*(scooter?.671:1.);
-      light+=color*car.w*fan*(front?.061:.014);
+      light+=color*power*fan*(front?.061:.014);
     }
     return light;
   }`;

@@ -148,7 +148,7 @@ function vehicleRow(parent,f,shade,material) {
       c.fillStyle='#060606';
       for(const s of [-1,1])for(const t of [-1,1]){
         c.beginPath();
-        c.ellipse(cars?s*.417:0,t*(cars?.299:.322),.097,.05,0,0,2*Math.PI);
+        c.ellipse(cars?s*.775/w:0,t*(cars?1.445/d:.322),.097,.05,0,0,2*Math.PI);
         c.fill();
       }
       c.restore();

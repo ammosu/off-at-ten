@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { Group, Matrix4, PerspectiveCamera, Triangle, Vector3 } from 'three';
+import { Group, Line3, Matrix4, PerspectiveCamera, Triangle, Vector3 } from 'three';
 import { createNight } from '../src/night/index.js';
 import { NIGHT as plan, streetTrees, nightPosts, nightBoxes, matBounds, traffic } from '../src/night/plan.js';
-import { steer } from '../src/night/bodywork.js';
 import { oncoming } from '../src/night/headlights.js';
 
 function layout() {
@@ -97,7 +96,7 @@ function parkedScooters(group) {
   let solo=0,parked=0,clearance=Infinity;
   group.traverse(mesh=>{
     if(!mesh.isInstancedMesh||!mesh.name.startsWith('Night / Parked scooters '))return;
-    const {position,steering}=mesh.geometry.attributes;
+    const {position}=mesh.geometry.attributes;
     for(let j=0;j<mesh.count;j++) {
       mesh.getMatrixAt(j,m);
       const x=m.elements[12],z=m.elements[14];
@@ -105,15 +104,9 @@ function parkedScooters(group) {
       const single=z<plan.walkEnd;
       if(single)solo++;else parked++;
       const byLight=Math.abs(light.x-x)<1 ? [] : null;
-      const theta=steer(x),c=Math.cos(theta),s=Math.sin(theta);
       let grounded=false;
       for(let i=0;i<position.count;i++) {
         p.fromBufferAttribute(position,i);
-        if(steering?.getX(i)) {
-          const a=p.x,b=p.z+.412;
-          p.x=c*a-s*b;
-          p.z=s*a+c*b-.412;
-        }
         p.applyMatrix4(m);
         if(byLight)byLight.push(new Vector3(p.x,0,p.z));
         if(single) {
@@ -134,8 +127,19 @@ function parkedScooters(group) {
         const faces=mesh.geometry.index.array;
         for(let k=0;k<faces.length;k+=3) {
           triangle.set(byLight[faces[k]],byLight[faces[k+1]],byLight[faces[k+2]]);
-          triangle.closestPointToPoint(light,nearest);
-          clearance=Math.min(clearance,nearest.distanceTo(light)-plan.standardR);
+          // Projecting a vertical face can leave a line or a point. The
+          // triangle's barycentric coordinates are undefined in that case.
+          const {a,b,c}=triangle;
+          if(triangle.getArea()<1e-12) {
+            for(const [p,q] of [[a,b],[b,c],[c,a]]){
+              if(p.equals(q))nearest.copy(p);
+              else new Line3(p,q).closestPointToPoint(light,true,nearest);
+              clearance=Math.min(clearance,nearest.distanceTo(light)-plan.standardR);
+            }
+          } else {
+            triangle.closestPointToPoint(light,nearest);
+            clearance=Math.min(clearance,nearest.distanceTo(light)-plan.standardR);
+          }
         }
       }
       assert.ok(grounded,'parked bike touches the pavement');
@@ -235,6 +239,32 @@ function generation() {
         g.computeBoundingBox();
         assert.ok(g.boundingBox.max.x<.373 && g.boundingBox.min.x>-.373,'hands clear traffic');
         assert.ok(g.boundingBox.max.z<.977 && g.boundingBox.min.z>-.977,'bike envelope');
+        // The shader rotates the complete wheel around its own axle,
+        // including the brake disc. The rider and fork must stay put.
+        const {position:p,axle:a,color:c}=g.attributes;
+        const d=g.userData.profile;
+        const tyres=new Set();
+        for(let i=0;i<p.count;i++) {
+          const z=p.getZ(i), r=a.getY(i), centre=a.getX(i);
+          if(c.getX(i)===-2){
+            assert.ok(r>0,'tyre rotates');
+            tyres.add(z<0?'front':'rear');
+          }
+          if(r===0)continue;
+          const station=z<0?d.front:d.rear;
+          assert.ok(Math.abs(station-centre)<1e-6,'correct spindle');
+          assert.ok(Math.abs((z<0?d.rf:d.rr)-r)<1e-6,'rolling radius');
+          assert.ok(Math.hypot(z-centre,p.getY(i)-r)<r+.00001,'rotating parts stay inside tyre');
+        }
+        assert.equal(tyres.size,2,'both tyres roll');
+      }
+      if(mesh.name.startsWith('Night / Parked scooters ')&&Array.isArray(mesh.material)){
+        const [body,screen]=g.groups;
+        assert.equal(body.start,0);
+        assert.equal(body.count,screen.start,'body and screen share one index buffer');
+        assert.equal(body.count+screen.count,g.index.count,'all pieces accounted for');
+        assert.ok(!mesh.material[body.materialIndex].transparent);
+        assert.ok(mesh.material[screen.materialIndex].transparent);
       }
     });
     assert.equal(count,placements.length,'all simulated traffic is drawn');

@@ -1,12 +1,35 @@
 import { createReach } from './reach.js';
 import { createFigure } from './figure.js';
+import { createScan, people } from './scan.js';
+import { replayLift } from '../lift.js';
+import { cameraAt } from '../path.js';
 
 export function createVisitor(parent) {
   const reach = createReach(parent);
-  const figure = createFigure(parent);
+  // ?person=a or ?person=b swaps the procedural visitor for a rigged model.
+  const params = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
+  const id = params?.get('person');
+  const figure = people[id] ? createScan(parent, id) : createFigure(parent);
+  // ?watch=1 keeps the visitor on the replay path and visible to a free
+  // camera, to check the motion from outside (use with debug.view).
+  const watch = !!params?.get('watch');
+  let pressing = false;
   return {
     fingertip:reach.fingertip, knuckle:reach.knuckle,
-    update(frame) { figure.update(frame, reach.update(frame)); },
-    setReflection(show) { figure.body.visible=show; }
+    update(frame) {
+      if (watch) {
+        const lift = replayLift(frame.t);
+        frame = {...frame, lift, pose:cameraAt(frame.t, lift), mode:'replay'};
+      }
+      figure.update(frame, reach.update(frame));
+      pressing = reach.group.visible;
+      if (watch && figure.ownHand) reach.group.visible = false;
+    },
+    // A model brings its own hand: in mirrors show that one, and keep the
+    // close-up pressing hand for the direct view only.
+    setReflection(show) {
+      figure.body.visible=show||watch;
+      if (figure.ownHand) reach.group.visible = pressing && !show && !watch;
+    }
   };
 }

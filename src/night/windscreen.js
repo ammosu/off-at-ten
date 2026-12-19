@@ -1,94 +1,118 @@
-import { shell, alloy, paint, smoked, tail } from './bodywork.js';
+import {alloy,paint,smoked,tail} from './bodywork.js';
+import {mix,curve,surface,sweep,inset} from './scooter-surfaces.js';
 
-const mix=(a,b,t)=>a+(b-a)*t;
+// Lower rail X, upper rail X, upper rail Y and roof half-width. Keep
+// the door posts on the same stations as the reveals below the glass.
+export function glazing(b,wagon,coarse,belt,width) {
+  const rail=curve(wagon?[
+    [-2.054,-1.827,1.435,.672],[-1.789,-1.668,1.475,.699],
+    [-1.499,-1.392,1.493,.719],[-1.367,-1.19,1.498,.722],
+    [-.689,-.666,1.501,.724],[-.146,-.178,1.495,.719],
+    [.404,.172,1.479,.705],[.865,.324,1.461,.691],[1.135,.418,1.412,.674]
+  ]:[
+    [-1.761,-1.039,1.344,.647],[-1.584,-.964,1.386,.666],
+    [-1.452,-.872,1.416,.689],[-1.367,-.77,1.439,.702],
+    [-.689,-.56,1.453,.713],[-.146,-.176,1.447,.711],
+    [.404,.138,1.43,.701],[.865,.285,1.409,.679],[1.135,.39,1.367,.656]
+  ]);
+  const side=(t,v,s,d=0)=>{
+    const [a,c,h,r]=rail(t), bow=v*(1-v);
+    return [mix(a,c,v),mix(belt(a)-.011,h,v),
+      s*(mix(width(a)-.101,r,v)+.078*bow+d)];
+  };
+  const roof=(t,f)=>{
+    const [x,y,r]=side(t,1,1);
+    const bend=(t-4)/4;
+    const arc=1-f*f;
+    return [x+.102*bend*arc,y+arc*(.073+.024*f*f+.065*f**6),r*f];
+  };
 
-// The side windows, rear screen and windscreen meet on shared rails.
-// Use the same mildly bowed surface for the wipers and the window seal.
-export function glazing(b,wagon) {
-  const front=1.169, rear=wagon?-2.182:-1.764;
-  const aft=wagon?-1.963:-1.119, nose=.025;
-  const top=wagon?1.431:1.34;
-  const centre=wagon?-1.142:-.881;
-  const rail=[
-    [rear,1.034,aft,top-.061],
-    [wagon?-1.748:-1.61,1.023,aft+.139,top-.034],
-    [wagon?-1.078:-1.046,1.003,centre,top-.002],
-    [-.661,.993,-.671,top+.011],
-    [-.158,.987,-.211,top+.004],
-    [.671,.965,-.089,top-.006],
-    [front,.94,nose,top-.026]
-  ];
-  const width=.827, crown=.704, count=rail.length;
-  const spread=(i,v)=>{
-    const end=i===0||i===count-1;
-    const arc=.011*Math.sin(Math.PI*v);
-    return mix(width+(end?0:.017),crown+(end?0:.016),v)+arc;
-  };
-  const point=(i,v,s=1)=>{
-    const [x,y,u,h]=rail[i];
-    return [mix(x,u,v),mix(y,h,v),s*spread(i,v)];
-  };
-  shell(b,0x222129,'x',[
-    [rear,.975,.792,.064,.36],[rear+.168,.993,.829,.051,.37],
-    [.17,.988,.843,.041,.38],[front,.928,.797,.023,.38]
-  ],12);
-  // The compressed outer corners of the section describe the roof hem.
-  const roof=rail.map(([, ,x,h],i)=>[x,h+.019,spread(i,1)+.011,.053,.421]);
-  roof.unshift([aft-.083,top-.051,.649,.029,.423]);
-  roof.push([nose+.083,top-.036,.648,.026,.407]);
-  shell(b,paint,'x',roof,16);
-  for(const s of [-1,1]){
-    for(let i=0;i<count-1;i++) {
-      const a=t=>point(i,t,s),c=t=>point(i+1,t,s);
-      for(const v of [0,.5])b.quad(smoked,a(v),c(v),c(v+.5),a(v+.5));
-      b.rod(alloy,a(0),c(0),.008,5);
-      b.rod(0x17161f,a(.98),c(.98),.017,5);
-      b.rod(paint,a(1),c(1),.019,5);
-    }
-    for(const [i,r] of [[0,.036],[2,.033],[4,.044],[6,.029]]){
-      const end=i===0||i===6;
-      const col=end&&(!wagon||i===6)?paint:0x17161c;
-      for(const v of [0,.5])b.rod(col,point(i,v,s),point(i,v+.5,s),r,7);
-    }
-    if(wagon) {
-      const ridge=i=>[rail[i][2],rail[i][3]+.071,s*.541];
-      for(let i=1;i<count-1;i++)b.rod(0x46464d,ridge(i),ridge(i+1),.012,5);
-      b.rod(0x652022,[-2.189,.978,.799*s],[-2.221,.821,.813*s],.014,6);
-    }
-  }
-  for(const dir of [-1,1]) {
-    const i=dir===1?count-1:0;
-    const screen=(u,v,offset=0)=>{
-      const [x,y,z]=point(i,v);
-      const arch=(1.-u*u)*(.063-.011*v);
-      return [x+dir*(arch+offset),y+offset,z*u];
-    };
-    for(let j=0;j<8;j++){
-      const u=.25*j-1;
-      for(const v of [.0,.5]) {
-        b.quad(smoked,screen(u,v),screen(u+.25,v),screen(u+.25,v+.5),screen(u,v+.5));
-      }
-      // A broad black gasket tucks below the folded edge of the boot
-      // and bonnet. Keep the central wiper just above it.
-      const foot=v=>{
-        const [x,y,z]=screen(v,0);
-        return [x-dir*.012,y-.091,z*.957];
+  const nx=coarse?8:16, nz=coarse?6:16;
+  surface(b,paint,nx,nz,(u,v)=>roof(8*u,2*v-1),true);
+  for(const s of [-1,1]) {
+    const pane=(col,lo,hi,bottom,top,depth,k=nx,n=1)=>
+      surface(b,col,k,n,(u,v)=>side(mix(lo,hi,u),mix(bottom,top,v),s,depth),s<0);
+    pane(smoked,0,8,0,1,0,nx,coarse?2:5);
+    // Fold the rail over the tinted edge of the roof.
+    surface(b,paint,nx,1,(u,v)=>side(8*u,1,s,.015*v),s>0);
+    pane(inset,0,8,.003,.082,.011);
+    pane(alloy,0,8,.053,.079,.016);
+    pane(inset,0,8,.899,1,.008);
+    pane(paint,0,8,.941,1,.015);
+    for(const [a,c,col] of [[0,wagon?.551:1.38,wagon?inset:paint],
+      [wagon?2.776:2.827,3.049,inset],[4.91,5.139,inset],[7.414,8,paint]]) {
+      const outer=a===0||c===8;
+      // Return each pillar into the roof rail, with a rounded upper
+      // corner. A slim gasket follows the inside of this aperture.
+      const post=(u,v,seal)=> {
+        const t=mix(a,c,u);
+        const arc=v**5*(a===0?.47*(t/c):c===8?-.428*(1-u):0);
+        return side(t+arc,mix(outer?.016:.058,.933,v),s,seal?.017:.014);
       };
-      b.quad(0x1c1b1f,foot(u),foot(u+.25),screen(u+.25,0),screen(u,0));
-      b.rod(0x26242b,screen(u,0),screen(u+.25,0),.013,5);
-      b.rod(0x28262c,screen(u,1),screen(u+.25,1),.012,5);
+      surface(b,col,coarse?1:4,coarse?3:7,(u,v)=>post(u,v,false),s<0);
+      if(!coarse&&outer){
+        const line=Array.from({length:9},(_,i)=>post(c===8?0:1,i/8,true));
+        sweep(b,inset,line,.009,5);
+      }
     }
-    if(dir===-1&&!wagon)continue;
-    for(const j of dir===1?[0,1]:[0]) {
-      const base=dir===1?-.771+.893*j:-.391;
-      const blade=(t,offset)=>screen(base+t*.814,.079+t*.063,offset);
-      for(let k=0;k<4;k++)b.rod(0x1a1a1e,blade(k*.25,.006),blade((k+1)*.25,.006),.008,4);
-      b.rod(0x19191e,screen(base+.041,.007,.012),blade(.46,.017),.009,5);
-      b.rod(0x222128,blade(.33,.011),blade(.547,.012),.013,5);
+    if(coarse)continue;
+    for(const t of [4.874,5.159]){
+      pane(0x18191c,t-.046,t+.039,.077,.93,.016,1,6);
+    }
+    // The triangular mirror mount lies on the glass, ahead of the door.
+    surface(b,inset,4,1,(u,v)=>side(mix(6.14,7.49,u),.076+v*(.019+.322*u),s,.023),s<0);
+    if(wagon) {
+      const bars=Array.from({length:11},(_,i)=>roof(.659+i*.571,s*.788));
+      for(const p of bars)p[1]+=.022;
+      sweep(b,0x3b393c,bars,.017,6);
+      for(const i of [0,10])b.oval(inset,...bars[i],.158,.054,.052,0,0,0,8,4);
     }
   }
-  b.box(tail,aft-.062,top-.084,0,.026,.011,.237);
-  const antenna=wagon?-.997:-.854;
-  b.oval(0x373439,antenna,top+.077,0,.111,.031,.046,0,0,0,7,3);
-  b.rod(0x39343a,[antenna,top+.072,0],[antenna-.061,top+.146,0],.007,5);
+
+  for(const dir of [-1,1]) {
+    const t=dir>0?8:0;
+    const glass=(f,v,d=0)=>{
+      const [x,y,r]=side(t,v,1),[,h]=roof(t,f);
+      const arc=1-f*f;
+      const bow=.091*v*(1-v);
+      return [x+dir*(arc*(.099+.003*v+bow)+d),y+mix(.022*arc,h-side(t,1,1)[1],v)+bow*arc+d,r*f];
+    };
+    const strip=(col,lo,hi,d=0,n=1)=>
+      surface(b,col,nz,n,(u,v)=>glass(2*u-1,mix(lo,hi,v),d),dir>0);
+    strip(smoked,0,1,0,coarse?2:6);
+    strip(inset,0,.097,.008);
+    strip(inset,.93,1,.006);
+    strip(paint,.966,1,.009);
+    for(const s of [-1,1]){
+      const col=dir>0||!wagon?paint:inset;
+      surface(b,col,1,coarse?2:7,(u,v)=>glass(s*(.95+.05*u),v,.01),s*dir>0);
+      if(!coarse){
+        const seam=Array.from({length:7},(_,i)=>glass(s,.022+.928*i/6,.004));
+        sweep(b,col,seam,.023,6);
+      }
+    }
+    if(dir<0) {
+      if(wagon) {
+        // A shallow overhang at the rear of the long roof.
+        surface(b,paint,nz,3,(u,v)=>{
+          const f=u*2-1;
+          const [x,y,r]=roof(0,f);
+          return [x-.125*v*(1.02-.94*f*f),y+.014*Math.sin(v*Math.PI),r];
+        });
+      }
+      const stop=f=>glass(f,.89,.017);
+      b.rod(tail,stop(-.207),stop(.207),.012,5,0);
+    }
+    if(coarse||dir<0&&!wagon)continue;
+    for(const origin of dir>0?[-.821,.013]:[-.499]) {
+      const blade=Array.from({length:7},(_,j)=>glass(origin+j*.132,.077+j*.007,.021));
+      sweep(b,0x1f1f23,blade,.009,4);
+      b.rod(inset,glass(origin+.053,.033,.011),blade[3],.01,5);
+    }
+  }
+  if(!coarse) {
+    const antenna=roof(wagon?2.5:3.067,0);
+    b.oval(0x343335,...antenna,.14,.049,.058,0,0,0,9,4);
+    b.rod(0x1d1c20,antenna,[antenna[0]-.086,antenna[1]+.093,0],.007,5);
+  }
 }

@@ -26,7 +26,7 @@ export const nightBoxes = [
   [n.minX, n.entry - n.gap / 2, n.glass - .035, n.glass + .035],
   [n.entry + n.gap / 2, n.maxX, n.glass - .035, n.glass + .035],
   [n.chairX - .24, n.chairX + .24, n.chairZ - .26, n.chairZ + .26],
-  [1.19, 1.94, 6.65, 8.32] // solitary scooter under the arcade
+  [1.17, 1.96, 6.54, 8.42] // full-size sport scooter under the arcade
 ];
 export const nightPosts = Array.from({length: 5}, (_, i) =>
   [-4.08 + (i - 2) * 8.64, n.columnZ, n.radius]);

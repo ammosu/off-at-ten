@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Off at Ten · Scooter turntable</title>
+<style>
+  body { background:#232327; color:white; margin:0; overflow:hidden }
+  canvas { display:block }
+  section { position:absolute; inset:0; display:grid; pointer-events:none }
+  span { font:500 12px/1.6 system-ui; color:#f3f1e9; padding:5px 9px; box-shadow:inset 0 0 0 1px #ffffff12 }
+</style>
+<script type="importmap">
+{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}
+</script>
+<canvas></canvas><section></section>
+<script type="module">
+import * as T from 'three';
+import {instances} from '../src/night/bodywork.js';
+import {scooterFinish} from '../src/night/scooter-finish.js';
+import {Pools} from '../src/night/pools.js';
+import {parkedGeometry,parkedMaterial} from '../src/night/scooter-screen.js';
+import {stepThrough} from '../src/night/scooters.js';
+import {parkedFleet} from '../src/night/kerb.js';
+import {roadBike} from '../src/night/road-bike.js';
+
+const args=new URLSearchParams(location.search);
+const output=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true});
+const scene=new T.Scene(), finish=scooterFinish();
+const labels=document.querySelector('section');
+const models=['commuter','sport','city','electric'];
+const colors=[0xf2ede2,0x8098b7,0xad4140,0xf7ca4a];
+const row=args.get('row'), angle=args.get('angle');
+const choices=row?[row]:models;
+const angles=angle!==null?[+angle]:[0,45,90,135,180,225,270,315];
+const lod=+(args.get('lod')??2);
+const z=10.71, x=-2.92;
+const ground=new T.Mesh(new T.PlaneGeometry(32,32),new T.MeshBasicMaterial({color:0x65615f}));
+ground.rotation.x=-Math.PI/2;
+ground.position.set(x,-.002,z);
+scene.add(ground);
+scene.background=new T.Color(0x49494d);
+const pool=new Pools();
+pool.ellipse(x,z,1.23,2.95,0,.65);
+pool.ellipse(x,z,.89,2.21,0,.65);
+for(const a of [-.63,.63]){
+  pool.ellipse(x,z+a,.37,.63,0,.9);
+  pool.ellipse(x,z+a,.148,.25,0,.97);
+}
+pool.finish(scene,'Contact');
+const stats=[];
+// set=kerb and set=utility use the actual paint colours, bar angles
+// and accessories of the two rows by the tree, in the same four cells.
+const set=args.get('set');
+const sample=set==='kerb'?['signal',undefined,'mesh','pair']:
+  set==='utility'?['screen','bag','spare','box']:null;
+const fleet=sample?parkedFleet().filter(p=>Math.abs(p.x)<8&&p.z>9.65):[];
+const shapes=choices.map(type=>{
+  const match=fleet.find(p=>p.type===type&&p.kit===sample[models.indexOf(type)]);
+  const options={...match,...Object.fromEntries(args)};
+  const kits=args.get('kit')?.split(',');
+  if(kits?.length>1)options.kit=kits[models.indexOf(type)];
+  options.turn=+(options.turn??(options.stand==='side'?.5:0));
+  options.running=args.get('running')==='1';
+  const palette=[0xc05b6f,0xe3c6a8,0xe2d9d5,0x518eae];
+  const g=options.running?roadBike(type,lod,palette[models.indexOf(type)],options.passenger==='1'):
+    parkedGeometry(stepThrough(type,lod,options));
+  stats.push({type,triangles:g.index.count/3});
+  const col=args.has('paint')?parseInt(args.get('paint'),16):match?.color??colors[models.indexOf(type)]??0xbdb9aa;
+  return instances(scene,g,parkedMaterial(finish,g),type,[[x,z,0,col]]);
+});
+function draw(){
+  const cols=angles.length, rows=choices.length;
+  const w=innerWidth/cols,h=innerHeight/rows;
+  labels.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  labels.replaceChildren();
+  output.setSize(innerWidth,innerHeight);
+  output.setScissorTest(true);
+  for(const [i,mesh] of shapes.entries()){
+    for(const m of shapes)m.visible=m===mesh;
+    for(const [j,deg] of angles.entries()){
+      const camera=new T.PerspectiveCamera(30,w/h,.03,40), a=T.MathUtils.degToRad(deg);
+      const rolling=args.get('running')==='1';
+      const radius=+(args.get('distance')||Math.max(rolling?3.81:3.02,4.17*h/w));
+      const centre=z+Number(args.get('offset'));
+      camera.position.set(x+radius*Math.sin(a),+(args.get('eye')||1.09),centre-radius*Math.cos(a));
+      camera.lookAt(x,+(args.get('target')||(rolling?.822:.62)),centre);
+      const rect=[j*w,(rows-1-i)*h,w,h];
+      output.setViewport(...rect);
+      output.setScissor(...rect);
+      output.render(scene,camera);
+      const label=document.createElement('span');
+      label.textContent=(j?'':mesh.name+'    /    ')+deg+'°';
+      labels.appendChild(label);
+    }
+  }
+  window.turntable=stats;
+}
+window.addEventListener('resize',draw);
+draw();
+</script>
+</html>

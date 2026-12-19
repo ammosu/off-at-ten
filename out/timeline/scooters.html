@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d161c">
+<title>Off at Ten · Scooter comparisons</title>
+<link rel="icon" href="1813_scooter_before_side.jpg">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    color-scheme:dark;
+    --ground:#0d161c;--light:#f8f4e8;--dim:#bac8ce;--lamp:#ffbe52;--rail:#34454c;
+    --gutter:clamp(12px,2.15vmin,26px);
+    background:var(--ground);color:var(--light);
+    font:16px/1.3 "Segoe UI","Microsoft JhengHei",sans-serif;
+    font-variant-numeric:tabular-nums
+  }
+  body{margin:auto;padding:0 var(--gutter) var(--gutter);max-width:1760px;
+    display:grid;grid-template-rows:auto minmax(274px,1fr) auto auto;
+    min-height:520px;height:100vh;height:100svh}
+  header,nav,footer,.toggles,.files{display:flex;align-items:center;gap:1rem}
+  header,footer{justify-content:space-between}
+  header{padding:var(--gutter) 0}
+  a,button{color:inherit}
+  a{text-decoration-color:var(--rail);text-underline-offset:.295em}
+  a:hover{color:var(--light);text-decoration-color:currentColor}
+  header a{font-weight:650;font-size:1.0625rem;text-decoration:none}
+  header a span{color:var(--lamp);margin-inline-start:.3em;letter-spacing:.1em}
+  button{font:inherit;background:none;border:0;cursor:pointer;position:relative;padding:0;color:var(--dim)}
+  button:hover{color:var(--light)}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+  button[aria-pressed=true]{color:var(--lamp)}
+  nav button{padding:.375em 0;border-bottom:2px solid transparent}
+  nav button[aria-pressed=true]{border-color:currentColor}
+  main{display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+  #stage{position:relative;user-select:none;flex:none;--split:50%;touch-action:pan-y}
+  #stage img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #stage img:last-of-type{clip-path:inset(0 0 0 var(--split))}
+  #stage[data-pair] img{width:calc(50% - 3px);clip-path:none}
+  #stage[data-pair] img:last-of-type{left:calc(50% + 3px)}
+  #stage[data-pair] :is(input,i),#stage[data-end] i{display:none}
+  #stage i{position:absolute;top:0;bottom:0;left:var(--split);border-left:2px solid var(--lamp);
+    pointer-events:none;transform:translateX(-50%);box-shadow:0 0 3px #130e09}
+  #stage i::after{content:"‹  ›";white-space:pre;position:absolute;top:50%;left:-1px;
+    display:grid;place-items:center;transform:translate(-50%,-50%);font:bold 21px/1 "Segoe UI",sans-serif;
+    width:40px;height:40px;border-radius:50%;color:var(--ground);background:var(--lamp)}
+  #stage input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+  #stage:has(input:focus-visible){outline:2px solid var(--lamp);outline-offset:4px}
+  #stage b{position:absolute;top:10px;padding:5px 10px;background:#091319d9;font-size:.875rem;font-weight:600;pointer-events:none}
+  #left{left:10px} #right{right:10px}
+  footer{padding:var(--gutter) 0;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.16rem,2vmin,1.625rem);font-weight:550}
+  .toggles{gap:0}
+  .toggles button{padding:.46em .875em;font-size:.93rem;background:#192932;border-bottom:2px solid transparent}
+  .toggles button[aria-pressed=true]{border-bottom-color:var(--lamp)}
+  .files{color:var(--dim);font-size:.9rem}
+  #frames{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--rail) transparent}
+  #frames button{flex:1 0 103px;text-align:left;padding-block:3px 5px;font-size:.875rem;
+    border-top:2px solid transparent;outline-offset:-2px}
+  #frames button[aria-pressed=true]{border-color:currentColor}
+  #frames img{display:block;width:100%;height:clamp(54px,8vh,96px);object-fit:cover;opacity:.61;margin-bottom:.32em}
+  #frames :is(button[aria-pressed=true],button:hover) img{opacity:1}
+  #frames[hidden]{display:none}
+  @media(max-width:780px){
+    header{align-items:flex-start;flex-direction:column;gap:.62rem}
+    nav{width:100%;justify-content:space-between;gap:0}
+    .files{font-size:.82rem}
+    footer{gap:10px}
+    h1{width:100%}
+    .toggles{width:100%;justify-content:center;order:3}
+    .toggles button{flex:1}
+    header a{font-size:1rem}
+    #frames button{flex-basis:115px}
+  }
+  @media(max-width:440px){
+    body{font-size:15px;grid-template-rows:auto minmax(184px,1fr) auto auto}
+    .toggles button{padding:.69em .32em}
+    #frames img{height:63px}
+  }
+  @media(max-width:365px){
+    nav{font-size:13px}
+  }
+  @media(max-height:590px) and (orientation:landscape){
+    body{min-height:280px;grid-template-rows:auto minmax(0,1fr) auto auto;--gutter:7px}
+    #frames{gap:0}
+    #frames img{display:none}
+    #frames button{flex-basis:auto;text-align:center;white-space:nowrap;padding:6px 11px}
+    header{flex-direction:row;align-items:center}
+    nav{width:auto;gap:.77em}
+    footer{gap:8px}
+    .files{display:none}
+    h1,.toggles{width:auto;font-size:1rem}
+  }
+  @media(max-height:590px) and (orientation:landscape) and (max-width:505px){
+    header a span{display:none}
+    nav{font-size:13px;gap:.55em}
+    .toggles button{padding:.42em .62em}
+    h1{font-size:.875rem}
+  }
+</style>
+<header>
+  <a href="index.html" title="Open the build timeline">Off at Ten <span lang="zh-Hant">十樓下班</span></a>
+  <nav id="groups" aria-label="Photo series"></nav>
+</header>
+<main>
+  <div id="stage">
+    <img id="a" alt=""><img id="b" alt="">
+    <input type="range" id="divider" min="0" max="100" aria-label="Reveal the original rendering">
+    <i aria-hidden="true"></i><b id="left">Before</b><b id="right">After</b>
+  </div>
+</main>
+<footer>
+  <h1 id="title" aria-live="polite"></h1>
+  <div class="toggles" role="group" aria-label="Comparison mode">
+    <button data-mode="100">Before</button><button data-mode="50">Slide</button>
+    <button data-mode="0">After</button><button data-mode="pair">Both</button>
+  </div>
+  <div class="files"><a id="original" target="_blank" rel="noopener">Before PNG</a><a id="updated" target="_blank" rel="noopener">After PNG</a></div>
+</footer>
+<div id="frames" role="group" aria-label="Choose a camera"></div>
+<script>
+  'use strict';
+  // All paths are relative so the comparison works offline.
+  const series={
+    Explore:[
+      ['front','By the kerb'],['side','Under the arcade'],['rear','Rear lights'],
+      ['above','From above'],['along','Along the row'],['compact','City scooters'],['rider','In traffic']
+    ],
+    Replay:[46,47,48,49,50].map(t=>['t'+t,t+' seconds']),
+    Turntable:[['sheet','Four bodies, eight angles']],
+    Cars:[['wagonFront','Wagon'],['wagonSide','Wagon side'],['wagonRear','Wagon rear'],['wagonHub','Front wheel'],
+      ['saloonFront','Saloon'],['saloonSide','Saloon side'],['saloonRear','Saloon rear'],['saloonHub','Front wheel'],
+      ['garage','Garage'],['aisle','Parking aisle']],
+    Details:[['flank','Side panel'],['quarter','Tail assembly'],['tele','From the road'],['roadside','Across the tree']]
+  };
+  const shots={Explore:'2101_scooter_after_',Replay:'2101_scooter_after_',
+    Turntable:'2101_scooter_after_',Cars:'2101_scooter_after_',Details:'2101_scooter_after_'};
+  const before={Explore:'1813_scooter_before_',Replay:'1813_scooter_before_',
+    Turntable:'1816_scooter_before_',Cars:'1909_scooter_beforecars_',Details:'2015_scooter_study_'};
+  const $=id=>document.getElementById(id);
+  const stage=$('stage'),range=$('divider'),frames=$('frames'),groups=$('groups');
+  const view=document.querySelector('main');
+  const modes=document.querySelectorAll('[data-mode]');
+  let group,index,mode='50',ratio=1.6;
+  // Keep quick keyboard advances from cancelling the image currently
+  // loading. Show a pair together after both files have decoded.
+  const cache=new Map();
+  function photo(path){
+    if(!cache.has(path)){
+      const image=new Image();
+      image.src=path;
+      cache.set(path,image);
+    }
+    return cache.get(path);
+  }
+  function compare(oldPath,newPath){
+    const a=photo(oldPath),b=photo(newPath);
+    $('original').href=a.src;
+    $('updated').href=b.src;
+    Promise.all([a.decode(),b.decode()]).then(()=>{
+      if($('updated').href!==b.src)return;
+      $('a').src=a.src;
+      $('b').src=b.src;
+    }).catch(()=>{if($('updated').href===b.src)$('title').textContent='One of these PNGs is missing';});
+  }
+  function fit(){
+    const pair=mode==='pair', gap=pair?6:0;
+    const r=pair?ratio*2:ratio;
+    const w=Math.min(view.clientWidth-gap,view.clientHeight*r);
+    stage.style.width=w+gap+'px';
+    stage.style.height=w/r+'px';
+  }
+  function pressed(button,value){button.setAttribute('aria-pressed',String(value))}
+  function setMode(which,amount=which){
+    mode=which;
+    const pair=mode==='pair';
+    const p=pair?50:+amount;
+    range.value=p;
+    range.setAttribute('aria-valuetext',p+'% before, '+(100-p)+'% after');
+    stage.style.setProperty('--split',p+'%');
+    stage.toggleAttribute('data-pair',pair);
+    stage.toggleAttribute('data-end',!p||p===100);
+    $('left').hidden=p<23;
+    $('right').hidden=p>77;
+    modes.forEach(button=>pressed(button,button.dataset.mode===mode));
+    fit();
+  }
+  function select(name,i){
+    const list=series[name];
+    index=(i+list.length)%list.length;
+    if(group!==name) {
+      group=name;
+      const tall=name==='Replay';
+      ratio=tall?9/16:name==='Turntable'?2560/1152:name==='Cars'?1.5:1.6;
+      frames.hidden=list.length===1;
+      frames.replaceChildren();
+      for(const [j,[key,title]] of list.entries()) {
+        const btn=document.createElement('button');
+        const image=new Image();
+        image.alt='';
+        image.src=photo(shots[group]+key+'.jpg').src;
+        if(tall)image.style.objectPosition='50% '+[36,26,38,41,41][j]+'%';
+        btn.append(image,title);
+        btn.onclick=()=>select(name,j);
+        frames.append(btn);
+      }
+      for(const btn of groups.children)pressed(btn,btn.textContent===name);
+      setMode(tall?'pair':'50');
+    }
+    const [key,caption]=list[index];
+    const pass=group==='Details';
+    $('left').textContent=pass?'First pass':'Before';
+    $('right').textContent=pass?'Revised':'After';
+    range.setAttribute('aria-label',pass?'Reveal the first scooter pass':'Reveal the original rendering');
+    $('title').textContent=caption;
+    document.title=caption+' · Off at Ten';
+    compare(before[group]+key+'.jpg',shots[group]+key+'.jpg');
+    $('a').alt=caption+(pass?' on the first scooter pass':' before the changes');
+    $('b').alt=caption+' after the changes';
+    for(const [j,btn] of [...frames.children].entries())pressed(btn,index===j);
+    const active=frames.children[index];
+    frames.scrollLeft=active.offsetLeft-frames.offsetLeft+(active.clientWidth-frames.clientWidth)/2;
+    history.replaceState(null,'','#'+key);
+    fit();
+  }
+  range.oninput=()=>setMode('50',range.value);
+  modes.forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode));
+  document.addEventListener('keydown',event=>{
+    if(event.target===range||event.altKey||event.metaKey||event.ctrlKey)return;
+    if(['ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      select(group,index+(event.key==='ArrowRight'?1:-1));
+    }
+  });
+  for(const name of Object.keys(series)) {
+    const b=document.createElement('button');
+    b.textContent=name;
+    b.onclick=()=>select(name,0);
+    groups.append(b);
+  }
+  const initial=Object.keys(series).find(key=>series[key].some(([k])=>k===location.hash.slice(1)));
+  select(initial||'Explore',initial?series[initial].findIndex(([k])=>k===location.hash.slice(1)):0);
+  new ResizeObserver(fit).observe(view);
+</script>
+</html>

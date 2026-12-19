@@ -5,6 +5,27 @@ import { layout } from '../src/basement/bays.js';
 import { car } from '../src/night/traffic.js';
 import { scooterModel } from '../src/night/scooters.js';
 
+// Both traffic meshes must clear all four tyre envelopes, even on the
+// coarse shell. Look for actual tread vertices at the four contact patches.
+for(const wagon of [false,true])for(const coarse of [false,true]) {
+  const model=car(wagon,coarse), contacts=new Set();
+  const {position:p,normal:n,color}=model.attributes;
+  for(let j=0;j<p.count;j++){
+    const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
+    assert.ok(Math.abs(Math.hypot(n.getX(j),n.getY(j),n.getZ(j))-1)<1e-5,'car normals');
+    assert.ok(y>-.00001,'car is above road');
+    if(y<.0001) {
+      assert.ok(Math.abs(Math.abs(x)-1.445)<.001&&Math.abs(Math.abs(z)-.775)<.105,'tread position');
+      contacts.add(Math.sign(x)+','+Math.sign(z));
+    }
+    if(color.getX(j)<0&&color.getY(j)===0&&color.getZ(j)===0&&Math.abs(z)>.67) {
+      assert.ok(Math.hypot(Math.abs(x)-1.445,y-.334)>.3709,'wing is clear of tyre');
+    }
+  }
+  assert.equal(contacts.size,4);
+  model.dispose();
+}
+
 const envelopes=new Map();
 let count=0, gap=Infinity, nearest=Infinity;
 for(const f of [-2,-1]) {
@@ -46,14 +67,14 @@ for(const f of [-2,-1]) {
     if(!cars)continue;
     // At stopper height, the tyre reaches less far than its radius.
     // Use the full box of the rubber block, ignoring its bevels.
-    const r=Math.sqrt(.336**2-(.334-g.stopHeight)**2);
+    const r=Math.sqrt(.334**2-(.334-g.stopHeight)**2);
     for(const side of [-1,1]) {
       const axle=-Math.sign(Math.sin(yaw))*end*1.445;
-      const a=new Vector3(axle,.334,side*.897).applyMatrix4(m);
-      const b=new Vector3(axle,.334,side*.98).applyMatrix4(m);
+      const a=new Vector3(axle,.334,side*.671).applyMatrix4(m);
+      const b=new Vector3(axle,.334,side*.879).applyMatrix4(m);
       const d=g.stopZ-Math.max((b.z-z)*end,(a.z-z)*end)-g.stopDepth/2-r;
       assert.ok(d>.003 && d<.17,label+' tyre-to-stop gap '+d);
-      assert.ok(Math.abs(Math.abs(a.x-x)-g.stopX)+.083<g.stopWidth*.5,label+' misses stop');
+      assert.ok(Math.abs(Math.abs((a.x+b.x)*.5-x)-g.stopX)+.06<g.stopWidth*.5,label+' misses stop');
       gap=Math.min(gap,d);
     }
   }
