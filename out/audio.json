@@ -1,0 +1,931 @@
+{
+  "checks": 236,
+  "failed": [],
+  "units": {
+    "time": "seconds",
+    "position": "metres",
+    "levels": "dBFS, with silence floored at -120",
+    "balance": "right minus left in dB",
+    "delta": "largest change between adjacent samples in dBFS",
+    "spectrum": "dB relative to the mono sum below 38 Hz, above 1.8 kHz, or in the stereo difference",
+    "dc": "mean divided by RMS",
+    "seams": "loop boundary step divided by RMS sample change",
+    "ratio": "approaching divided by departing playback rate",
+    "repeat": "peak normalized correlation at lag in seconds"
+  },
+  "replay": {
+    "from": 0,
+    "to": 50,
+    "peak": -11.3,
+    "rms": -34,
+    "balance": 0.3,
+    "delta": -22.2
+  },
+  "slow": {
+    "from": 0,
+    "to": 50,
+    "peak": -11.9,
+    "rms": -34.2,
+    "balance": -0.2,
+    "delta": -16.7
+  },
+  "parts": {
+    "wait": {
+      "from": 13,
+      "to": 16,
+      "peak": -28.9,
+      "rms": -41.2,
+      "balance": -0.2,
+      "delta": -54.8
+    },
+    "call": {
+      "from": 7.95,
+      "to": 8.15,
+      "peak": -18.5,
+      "rms": -35.2,
+      "balance": -0.7,
+      "delta": -23.5
+    },
+    "chime10": {
+      "from": 22.1,
+      "to": 22.99,
+      "peak": -15.9,
+      "rms": -28.5,
+      "balance": -3,
+      "delta": -31.6
+    },
+    "opening": {
+      "from": 23,
+      "to": 24,
+      "peak": -18.7,
+      "rms": -32.3,
+      "balance": -1.5,
+      "delta": -31.1
+    },
+    "cabin": {
+      "from": 27,
+      "to": 28,
+      "peak": -27.9,
+      "rms": -39.8,
+      "balance": -0.5,
+      "delta": -49.7
+    },
+    "floor1": {
+      "from": 28.36,
+      "to": 28.56,
+      "peak": -18.5,
+      "rms": -35.5,
+      "balance": -0.4,
+      "delta": -22.8
+    },
+    "close": {
+      "from": 30,
+      "to": 30.2,
+      "peak": -15.6,
+      "rms": -34.9,
+      "balance": -1.8,
+      "delta": -22.2
+    },
+    "impact": {
+      "from": 32.44,
+      "to": 32.65,
+      "peak": -14.7,
+      "rms": -30.3,
+      "balance": 2.5,
+      "delta": -28.9
+    },
+    "takeoff": {
+      "from": 33,
+      "to": 34,
+      "peak": -23.3,
+      "rms": -36.8,
+      "balance": 0.5,
+      "delta": -50.3
+    },
+    "cruise": {
+      "from": 36,
+      "to": 40,
+      "peak": -18.6,
+      "rms": -31.3,
+      "balance": 2.7,
+      "delta": -42
+    },
+    "chime1": {
+      "from": 43.2,
+      "to": 44,
+      "peak": -11.3,
+      "rms": -23.8,
+      "balance": 1.1,
+      "delta": -28.4
+    },
+    "lobby": {
+      "from": 45,
+      "to": 47,
+      "peak": -18.5,
+      "rms": -33.3,
+      "balance": -0.8,
+      "delta": -26.8
+    },
+    "outside": {
+      "from": 48,
+      "to": 50,
+      "peak": -16.1,
+      "rms": -30.1,
+      "balance": 1.3,
+      "delta": -28.6
+    }
+  },
+  "events": {
+    "key": [
+      7.95,
+      22.283,
+      28.367,
+      30,
+      30.1,
+      43.383
+    ],
+    "ding": [
+      22.133,
+      43.217
+    ],
+    "knock": [
+      24.483,
+      32.467,
+      34.4,
+      35.483,
+      36.317,
+      37.133,
+      37.967,
+      38.783,
+      39.617,
+      40.433,
+      41.517,
+      45.583
+    ],
+    "brake": [
+      32.7
+    ],
+    "marble": [
+      0.417,
+      1.017,
+      1.617,
+      2.183,
+      5.55,
+      6.167,
+      6.867,
+      8.7,
+      9.6,
+      10.75,
+      23.667,
+      24.167,
+      24.8
+    ],
+    "carpet": [
+      26.25,
+      26.8,
+      30.55,
+      31.067,
+      31.65,
+      32.15,
+      44.1
+    ],
+    "mat": [],
+    "granite": [
+      45.217,
+      45.8,
+      46.4,
+      46.85,
+      47.35,
+      47.8,
+      48.367,
+      48.95,
+      49.367,
+      49.767
+    ],
+    "sill": [
+      25.4,
+      44.767
+    ],
+    "signal": [
+      44.55,
+      45.85,
+      47.167,
+      48.483,
+      49.783
+    ]
+  },
+  "seams": {
+    "hall": 0.97,
+    "lamps": 2.995,
+    "fan": 2.316,
+    "rollers": 0.833,
+    "drive": 1.047,
+    "cable": 0.004,
+    "road": 0.505,
+    "scooter": 0.921,
+    "car": 0.181,
+    "rack": 0.01,
+    "exhaust": 1.13
+  },
+  "sources": {
+    "hall": {
+      "dc": 0,
+      "bass": -15.4,
+      "high": -16.2
+    },
+    "lamps": {
+      "dc": 0,
+      "bass": -16.2,
+      "high": -38.2
+    },
+    "fan": {
+      "dc": 0,
+      "bass": -17.7,
+      "high": -14.8
+    },
+    "drive": {
+      "dc": 0,
+      "bass": -11.3,
+      "high": -33.7
+    },
+    "cable": {
+      "dc": 0,
+      "bass": -28.4,
+      "high": -8.2
+    },
+    "brake": {
+      "dc": 0,
+      "bass": -16,
+      "high": -34
+    },
+    "rollers": {
+      "dc": 0,
+      "bass": -14.6,
+      "high": -22.6
+    },
+    "road": {
+      "dc": 0,
+      "bass": -10.5,
+      "high": -10.5
+    },
+    "scooter": {
+      "dc": 0,
+      "bass": -15.5,
+      "high": -14.3
+    },
+    "car": {
+      "dc": 0,
+      "bass": -18,
+      "high": -10.9
+    },
+    "marble": {
+      "dc": 0,
+      "bass": -12.325,
+      "high": -10.775
+    },
+    "carpet": {
+      "dc": 0,
+      "bass": -8.775,
+      "high": -28.15
+    },
+    "mat": {
+      "dc": 0,
+      "bass": -12.4,
+      "high": -16.075
+    },
+    "granite": {
+      "dc": 0,
+      "bass": -14.25,
+      "high": -11
+    },
+    "sill": {
+      "dc": 0,
+      "bass": -13.55,
+      "high": -10.55
+    }
+  },
+  "openings": {
+    "shut": {
+      "rms": -74,
+      "balance": 0,
+      "high": -36.8
+    },
+    "crack": {
+      "rms": -59.4,
+      "balance": -0.2,
+      "high": -29.7
+    },
+    "open": {
+      "rms": -49.8,
+      "balance": -0.3,
+      "high": -22.9
+    },
+    "left": {
+      "rms": -52.3,
+      "balance": -7.4,
+      "high": -25.5
+    },
+    "right": {
+      "rms": -52.2,
+      "balance": 4.2,
+      "high": -23.2
+    },
+    "floor": {
+      "rms": -45.6,
+      "balance": -1.3,
+      "high": -21.6
+    },
+    "windowL": {
+      "rms": -46.5,
+      "balance": -11.5,
+      "high": -26
+    },
+    "entrance": {
+      "rms": -36.9,
+      "balance": -1.3,
+      "high": -16
+    },
+    "windowR": {
+      "rms": -46.6,
+      "balance": 9.7,
+      "high": -25.8
+    },
+    "arcade": {
+      "rms": -33.8,
+      "balance": -1.5,
+      "high": -15.8
+    }
+  },
+  "startup": [
+    "hall",
+    "lamps"
+  ],
+  "tailsAfterSeek": {
+    "hall": -30.3,
+    "hall40": -120,
+    "hall150": -91.9,
+    "hall240": -65.2,
+    "car": -22.9,
+    "car40": -108.7,
+    "car150": -100.1,
+    "car240": -71.1
+  },
+  "staticWait": {
+    "level": {
+      "from": 0.5,
+      "to": 18.8,
+      "peak": -29.1,
+      "rms": -41.7,
+      "balance": 0.7,
+      "delta": -48.6
+    },
+    "spectrum": {
+      "dc": 0,
+      "bass": -15.6,
+      "high": -19.2,
+      "width": -14.4
+    },
+    "mains": -46.5,
+    "repeat": {
+      "score": 0.571,
+      "lag": 4.133
+    }
+  },
+  "sill": [
+    {
+      "t": 25.43,
+      "x": -0.155,
+      "z": -0.416,
+      "drift": 0
+    },
+    {
+      "t": 44.8,
+      "x": 0.093,
+      "z": -0.392,
+      "drift": 0
+    }
+  ],
+  "lanes": {
+    "near": -30.24,
+    "far": -37.417
+  },
+  "diffuse": {
+    "inside": -18.5,
+    "arcade": -5.4,
+    "balance": -0.4
+  },
+  "fleet": [
+    {
+      "time": 47.376,
+      "type": "wagon",
+      "z": 14.806,
+      "before": -9.1,
+      "at": -0.5,
+      "after": 8.3,
+      "rms": -27.8,
+      "ratio": 1.027
+    },
+    {
+      "time": 45.13,
+      "type": "wagon",
+      "z": 21.41,
+      "before": 7,
+      "at": 0.4,
+      "after": -6.4,
+      "rms": -34.4,
+      "ratio": 1.017
+    },
+    {
+      "time": 46.16,
+      "type": "saloon",
+      "z": 23.47,
+      "before": 6.1,
+      "at": 0.3,
+      "after": -5.6,
+      "rms": -38.3,
+      "ratio": 1.025
+    },
+    {
+      "time": 45.82,
+      "type": "saloon",
+      "z": 16.839,
+      "before": -12.7,
+      "at": -0.8,
+      "after": 11.8,
+      "rms": -30.8,
+      "ratio": 1.046
+    },
+    {
+      "time": 48.42,
+      "type": "saloon",
+      "z": 23.47,
+      "before": 6.5,
+      "at": 0.3,
+      "after": -5.8,
+      "rms": -36.5,
+      "ratio": 1.026
+    },
+    {
+      "time": 52.3,
+      "type": "saloon",
+      "z": 14.806,
+      "before": -9.1,
+      "at": -0.6,
+      "after": 8.4,
+      "rms": -29,
+      "ratio": 1.018
+    },
+    {
+      "time": 52.73,
+      "type": "wagon",
+      "z": 21.41,
+      "before": 6.8,
+      "at": 0.3,
+      "after": -5.9,
+      "rms": -35.8,
+      "ratio": 1.038
+    },
+    {
+      "time": 53.274,
+      "type": "saloon",
+      "z": 16.839,
+      "before": -11.9,
+      "at": -0.8,
+      "after": 10.9,
+      "rms": -32.1,
+      "ratio": 1.046
+    },
+    {
+      "time": 45.54,
+      "type": "scooter",
+      "z": 14.806,
+      "before": -8.9,
+      "at": -0.5,
+      "after": 8.2,
+      "rms": -33.6,
+      "ratio": 1.022
+    },
+    {
+      "time": 46.081,
+      "type": "scooter",
+      "z": 12.39,
+      "before": -16.5,
+      "at": -1.3,
+      "after": 15.7,
+      "rms": -29.3,
+      "ratio": 1.033
+    },
+    {
+      "time": 48.343,
+      "type": "scooter",
+      "z": 13.216,
+      "before": -15.5,
+      "at": -1.3,
+      "after": 14.4,
+      "rms": -31.2,
+      "ratio": 1.022
+    },
+    {
+      "time": 49,
+      "type": "scooter",
+      "z": 16.839,
+      "before": -12.4,
+      "at": -0.7,
+      "after": 11.4,
+      "rms": -33.3,
+      "ratio": 1.037
+    },
+    {
+      "time": 50.347,
+      "type": "scooter",
+      "z": 16.839,
+      "before": -12.2,
+      "at": -0.7,
+      "after": 11.4,
+      "rms": -34.1,
+      "ratio": 1.043
+    },
+    {
+      "time": 49.854,
+      "type": "scooter",
+      "z": 12.39,
+      "before": -16.4,
+      "at": -1.2,
+      "after": 15.3,
+      "rms": -30.1,
+      "ratio": 1.039
+    },
+    {
+      "time": 43.16,
+      "type": "scooter",
+      "z": 21.41,
+      "before": 6.7,
+      "at": 0.3,
+      "after": -6.1,
+      "rms": -39.2,
+      "ratio": 1.022
+    },
+    {
+      "time": 51.96,
+      "type": "scooter",
+      "z": 23.47,
+      "before": 6.4,
+      "at": 0.3,
+      "after": -5.8,
+      "rms": -40.3,
+      "ratio": 1.006
+    },
+    {
+      "time": 45.165,
+      "type": "scooter",
+      "z": 13.216,
+      "before": -15.4,
+      "at": -1.3,
+      "after": 14.5,
+      "rms": -30.1,
+      "ratio": 1.054
+    },
+    {
+      "time": 45.948,
+      "type": "scooter",
+      "z": 13.216,
+      "before": -15.4,
+      "at": -1,
+      "after": 14.2,
+      "rms": -29.6,
+      "ratio": 1.038
+    },
+    {
+      "time": 46.484,
+      "type": "scooter",
+      "z": 13.216,
+      "before": -15.7,
+      "at": -1.2,
+      "after": 14.5,
+      "rms": -31.8,
+      "ratio": 1.044
+    },
+    {
+      "time": 46.839,
+      "type": "scooter",
+      "z": 13.216,
+      "before": -15.4,
+      "at": -0.9,
+      "after": 14.5,
+      "rms": -29.9,
+      "ratio": 1.033
+    }
+  ],
+  "reflections": {
+    "closed": {
+      "direct": -17.3,
+      "late": -95.1
+    },
+    "open": {
+      "direct": -17.3,
+      "late": -54.9
+    },
+    "lobby": {
+      "direct": -17.3,
+      "late": -53.3
+    },
+    "entry": {
+      "direct": -17.3,
+      "late": -61.7
+    },
+    "street": {
+      "direct": -17.3,
+      "late": -69.8
+    }
+  },
+  "crossingTone": [
+    {
+      "t": 44.55,
+      "cue": -62.5,
+      "mix": -50.2,
+      "relative": -12.3,
+      "balance": 1.2
+    },
+    {
+      "t": 45.85,
+      "cue": -56.5,
+      "mix": -52.3,
+      "relative": -4.2,
+      "balance": 3.2
+    },
+    {
+      "t": 47.167,
+      "cue": -55.7,
+      "mix": -51,
+      "relative": -4.7,
+      "balance": 2.7
+    },
+    {
+      "t": 48.483,
+      "cue": -51.8,
+      "mix": -47.7,
+      "relative": -4.1,
+      "balance": 4.8
+    },
+    {
+      "t": 49.783,
+      "cue": -44.4,
+      "mix": -41.9,
+      "relative": -2.5,
+      "balance": 8.7
+    }
+  ],
+  "crossingLevels": [
+    -39.1,
+    -45.2,
+    -49.1
+  ],
+  "headTurn": {
+    "bell": [
+      3.5,
+      -10.5
+    ],
+    "phone": [
+      5.8,
+      -11.1
+    ]
+  },
+  "explore": {
+    "from": 0,
+    "to": 24,
+    "peak": -12.3,
+    "rms": -32.7,
+    "balance": 0.8,
+    "delta": -20.3
+  },
+  "held": {
+    "from": 5.3,
+    "to": 10.9,
+    "peak": -27.5,
+    "rms": -39.8,
+    "balance": -0.3,
+    "delta": -49.5
+  },
+  "gate": {
+    "pause": {
+      "from": 0.56,
+      "to": 0.63,
+      "peak": -120,
+      "rms": -120,
+      "balance": 0,
+      "delta": -120
+    },
+    "seekPaused": {
+      "from": 0.8,
+      "to": 1.42,
+      "peak": -29.5,
+      "rms": -41.5,
+      "balance": 0.3,
+      "delta": -53.5
+    },
+    "mute": {
+      "from": 2.49,
+      "to": 3.31,
+      "peak": -120,
+      "rms": -120,
+      "balance": 0,
+      "delta": -120
+    },
+    "unmute": {
+      "from": 3.67,
+      "to": 4.18,
+      "peak": -21.6,
+      "rms": -33.3,
+      "balance": -0.9,
+      "delta": -40
+    },
+    "streetPause": {
+      "from": 4.58,
+      "to": 4.82,
+      "peak": -120,
+      "rms": -120,
+      "balance": 0,
+      "delta": -120
+    },
+    "resume": {
+      "from": 4.99,
+      "to": 5.35,
+      "peak": -15,
+      "rms": -29,
+      "balance": 1.8,
+      "delta": -27.8
+    },
+    "seekLive": {
+      "from": 6.03,
+      "to": 6.41,
+      "peak": -31.1,
+      "rms": -40.8,
+      "balance": 0,
+      "delta": -53.9
+    },
+    "mutedClick": {
+      "from": 6.7,
+      "to": 7.16,
+      "peak": -120,
+      "rms": -120,
+      "balance": 0,
+      "delta": -120
+    }
+  },
+  "clickPan": [
+    -7,
+    5.2
+  ],
+  "keyPan": [
+    4.5,
+    -9
+  ],
+  "rapid": {
+    "from": 0,
+    "to": 5,
+    "peak": -11.3,
+    "rms": -32.1,
+    "balance": 3.3,
+    "delta": -17.1
+  },
+  "flyby": [
+    {
+      "from": 0.65,
+      "to": 1.4,
+      "peak": -20.8,
+      "rms": -35.2,
+      "balance": -15.3,
+      "delta": -35.9
+    },
+    {
+      "from": 1.85,
+      "to": 2.15,
+      "peak": -20,
+      "rms": -31.3,
+      "balance": -0.9,
+      "delta": -36.1
+    },
+    {
+      "from": 2.6,
+      "to": 3.35,
+      "peak": -18.4,
+      "rms": -33.8,
+      "balance": 14.3,
+      "delta": -35.9
+    }
+  ],
+  "rates": [
+    0.99,
+    0.969
+  ],
+  "street": {
+    "from": 0,
+    "to": 26,
+    "peak": -9.3,
+    "rms": -27.1,
+    "balance": 0.6,
+    "delta": -27.1
+  },
+  "pitchSpread": 0.147,
+  "wraps": 32,
+  "repeats": {
+    "cruise": {
+      "score": 0.516,
+      "lag": 2.963
+    },
+    "traffic": {
+      "score": 0.284,
+      "lag": 6.806
+    }
+  },
+  "landings": {
+    "rms": {
+      "2": -40.6,
+      "3": -41.1,
+      "4": -37.6,
+      "5": -41.9,
+      "6": -41.2,
+      "7": -41.3,
+      "8": -40.5,
+      "9": -40.4,
+      "11": -41.8,
+      "12": -41.2,
+      "-2": -35.6,
+      "-1": -34.9
+    },
+    "activity": {
+      "feed": [
+        11.533,
+        32.067,
+        52.067
+      ],
+      "relay": [
+        26.967,
+        41.567,
+        57.267
+      ],
+      "paper": [
+        16.867,
+        36.7,
+        46.733
+      ],
+      "parking": [
+        2.067,
+        6.733
+      ]
+    },
+    "tails": {
+      "basement": -43.3,
+      "ten": -61.7,
+      "basementLate": -58.4,
+      "tenLate": -114.3
+    },
+    "garageWalk": {
+      "from": 0,
+      "to": 2.4,
+      "peak": -16,
+      "rms": -29.8,
+      "balance": 1.5,
+      "delta": -27.4
+    },
+    "sealLeak": 0,
+    "throughDoor": {
+      "basement": -45,
+      "sealed": -120,
+      "arrival": -46.7
+    }
+  },
+  "live": {
+    "started": {
+      "state": "running",
+      "muted": false,
+      "paused": false
+    },
+    "paused": {
+      "state": "running",
+      "muted": false,
+      "paused": true
+    },
+    "seek": {
+      "state": "running",
+      "muted": false,
+      "paused": true
+    },
+    "muted": {
+      "state": "running",
+      "muted": true,
+      "paused": false
+    },
+    "explore": {
+      "state": "running",
+      "muted": false,
+      "paused": false
+    },
+    "intercom": true,
+    "title": {
+      "state": "running",
+      "muted": false,
+      "paused": true
+    }
+  }
+}

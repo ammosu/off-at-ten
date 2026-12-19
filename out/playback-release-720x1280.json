@@ -1,0 +1,174 @@
+{
+  "ok": true,
+  "steps": [
+    {
+      "ms": 23
+    },
+    {
+      "ms": 502
+    },
+    {
+      "ms": 17
+    },
+    {
+      "ms": 47005
+    },
+    {
+      "ms": 2998
+    },
+    {
+      "ms": 1,
+      "result": {
+        "t": 50,
+        "width": 720,
+        "height": 1280,
+        "frames": 3001,
+        "fps": 60,
+        "playing": 3001,
+        "atEnd": {
+          "state": "running",
+          "muted": false,
+          "paused": true
+        },
+        "events": [
+          {
+            "t": 0,
+            "phase": "opening",
+            "display": -2
+          },
+          {
+            "t": 1.35,
+            "phase": "open",
+            "display": -2
+          },
+          {
+            "t": 7.35,
+            "phase": "closing",
+            "display": -2
+          },
+          {
+            "t": 9.716,
+            "phase": "locking",
+            "display": -2
+          },
+          {
+            "t": 9.95,
+            "phase": "moving",
+            "display": -2
+          },
+          {
+            "t": 22.132,
+            "phase": "leveling",
+            "display": 10
+          },
+          {
+            "t": 22.282,
+            "phase": "opening",
+            "display": 10
+          },
+          {
+            "t": 24.482,
+            "phase": "open",
+            "display": 10
+          },
+          {
+            "t": 30.099,
+            "phase": "closing",
+            "display": 10
+          },
+          {
+            "t": 32.465,
+            "phase": "locking",
+            "display": 10
+          },
+          {
+            "t": 32.699,
+            "phase": "moving",
+            "display": 10
+          },
+          {
+            "t": 43.232,
+            "phase": "leveling",
+            "display": 1
+          },
+          {
+            "t": 43.382,
+            "phase": "opening",
+            "display": 1
+          },
+          {
+            "t": 45.581,
+            "phase": "open",
+            "display": 1
+          }
+        ],
+        "callbackMs": {
+          "p50": 16.7,
+          "p95": 18,
+          "p99": 18.4,
+          "max": 18.9
+        },
+        "refreshMs": {
+          "p50": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "over20": 0,
+        "calls": {
+          "p50": 73,
+          "p95": 252,
+          "p99": 412,
+          "max": 584
+        },
+        "triangles": {
+          "p50": 196668,
+          "p95": 596918,
+          "p99": 737634,
+          "max": 924481
+        },
+        "slowest": [
+          {
+            "t": 38.04849999999987,
+            "ms": 18.899999976158142,
+            "interval": 16.799999999995634,
+            "calls": 28,
+            "triangles": 37080
+          },
+          {
+            "t": 5.533000000000014,
+            "ms": 18.800000071525574,
+            "interval": 16.600000000000364,
+            "calls": 85,
+            "triangles": 178648
+          },
+          {
+            "t": 34.681899999999665,
+            "ms": 18.800000071525574,
+            "interval": 16.69999999999709,
+            "calls": 35,
+            "triangles": 98146
+          },
+          {
+            "t": 31.08209999999952,
+            "ms": 18.799999952316284,
+            "interval": 16.700000000000728,
+            "calls": 164,
+            "triangles": 350473
+          },
+          {
+            "t": 43.38160000000024,
+            "ms": 18.799999952316284,
+            "interval": 16.69999999999709,
+            "calls": 248,
+            "triangles": 548235
+          }
+        ]
+      }
+    }
+  ],
+  "console": [],
+  "errors": [],
+  "shots": [],
+  "ms": 51626
+}

@@ -1,0 +1,69 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "ms": 32
+  },
+  {
+   "ms": 34
+  },
+  {
+   "ms": 90
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 99
+  },
+  {
+   "ms": 42
+  },
+  {
+   "ms": 86
+  },
+  {
+   "ms": 18
+  },
+  {
+   "ms": 88
+  },
+  {
+   "ms": 107
+  },
+  {
+   "ms": 92
+  },
+  {
+   "ms": 5
+  },
+  {
+   "ms": 102
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 88
+  },
+  {
+   "ms": 74
+  },
+  {
+   "ms": 122
+  }
+ ],
+ "console": [],
+ "errors": [],
+ "shots": [
+  "out/studies/final/corridor.png",
+  "out/studies/final/behind.png",
+  "out/studies/final/ceiling.png",
+  "out/studies/final/mirror.png",
+  "out/studies/final/lobby.png",
+  "out/studies/final/back.png",
+  "out/studies/final/sidewalk.png",
+  "out/studies/final/basement.png"
+ ],
+ "ms": 1907
+}

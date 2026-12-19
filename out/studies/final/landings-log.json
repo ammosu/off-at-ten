@@ -1,0 +1,209 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "ms": 28
+  },
+  {
+   "ms": 122
+  },
+  {
+   "ms": 101
+  },
+  {
+   "ms": 6
+  },
+  {
+   "ms": 92
+  },
+  {
+   "ms": 15
+  },
+  {
+   "ms": 108
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 103
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 124
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 103
+  },
+  {
+   "ms": 9
+  },
+  {
+   "ms": 109
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 99
+  },
+  {
+   "ms": 9
+  },
+  {
+   "ms": 101
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 88
+  },
+  {
+   "ms": 6
+  },
+  {
+   "ms": 94
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 92
+  },
+  {
+   "ms": 6
+  },
+  {
+   "ms": 103
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 88
+  },
+  {
+   "ms": 6
+  },
+  {
+   "ms": 96
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 94
+  },
+  {
+   "ms": 15
+  },
+  {
+   "ms": 103
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 95
+  },
+  {
+   "ms": 6
+  },
+  {
+   "ms": 100
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 91
+  },
+  {
+   "ms": 7
+  },
+  {
+   "ms": 99
+  },
+  {
+   "ms": 4
+  },
+  {
+   "ms": 90
+  },
+  {
+   "ms": 110
+  },
+  {
+   "ms": 95
+  },
+  {
+   "ms": 5
+  },
+  {
+   "ms": 98
+  },
+  {
+   "ms": 103
+  },
+  {
+   "ms": 91
+  },
+  {
+   "ms": 5
+  },
+  {
+   "ms": 93
+  },
+  {
+   "ms": 23
+  },
+  {
+   "ms": 131
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 97
+  }
+ ],
+ "console": [],
+ "errors": [],
+ "shots": [
+  "out/studies/final/F12-exit.png",
+  "out/studies/final/F12-hall.png",
+  "out/studies/final/F11-exit.png",
+  "out/studies/final/F11-hall.png",
+  "out/studies/final/F10-exit.png",
+  "out/studies/final/F10-hall.png",
+  "out/studies/final/F9-exit.png",
+  "out/studies/final/F9-hall.png",
+  "out/studies/final/F8-exit.png",
+  "out/studies/final/F8-hall.png",
+  "out/studies/final/F7-exit.png",
+  "out/studies/final/F7-hall.png",
+  "out/studies/final/F6-exit.png",
+  "out/studies/final/F6-hall.png",
+  "out/studies/final/F5-exit.png",
+  "out/studies/final/F5-hall.png",
+  "out/studies/final/F4-exit.png",
+  "out/studies/final/F4-hall.png",
+  "out/studies/final/F3-exit.png",
+  "out/studies/final/F3-hall.png",
+  "out/studies/final/F2-exit.png",
+  "out/studies/final/F2-hall.png",
+  "out/studies/final/F1-exit.png",
+  "out/studies/final/F1-hall.png",
+  "out/studies/final/B1-exit.png",
+  "out/studies/final/B1-hall.png",
+  "out/studies/final/B2-exit.png",
+  "out/studies/final/B2-hall.png"
+ ],
+ "ms": 4109
+}

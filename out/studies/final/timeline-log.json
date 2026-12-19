@@ -1,0 +1,48 @@
+{
+ "ok": true,
+ "steps": [
+  {
+   "ms": 29
+  },
+  {
+   "ms": 5
+  },
+  {
+   "ms": 155
+  },
+  {
+   "ms": 21
+  },
+  {
+   "ms": 98
+  },
+  {
+   "ms": 59
+  },
+  {
+   "ms": 132
+  },
+  {
+   "ms": 3
+  },
+  {
+   "ms": 129
+  },
+  {
+   "ms": 102
+  },
+  {
+   "ms": 141
+  }
+ ],
+ "console": [],
+ "errors": [],
+ "shots": [
+  "out/timeline/1401_final_f001.png",
+  "out/timeline/1401_final_f019.png",
+  "out/timeline/1401_final_f048.png",
+  "out/timeline/1401_final_f071.png",
+  "out/timeline/1401_final_f097.png"
+ ],
+ "ms": 1651
+}
