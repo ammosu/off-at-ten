@@ -1,4 +1,4 @@
-// node tools/playback.mjs [tag] [--portrait]
+// node tools/playback.mjs [tag] [--portrait] [--person=a|b]
 // Start from the actual intro with Web Audio and the replay controls enabled.
 // Sample after scene submission from another animation callback. The regular
 // profile.mjs instead samples at the start, at a fixed quality with sound off.
@@ -36,13 +36,15 @@ function observe(){
     window.results={t,width,height,frames:samples.length,fps:+fps.toFixed(2),
       playing,atEnd:audio,events,callbackMs:stats('ms'),refreshMs:stats('interval'),
       over20:samples.filter(v=>v.interval>20).length,calls:stats('calls'),triangles:stats('triangles'),
+      missed:samples.filter(v=>v.interval>20).slice(0,8),
       slowest:samples.sort((a,b)=>b.ms-a.ms).slice(0,5)};
   }
   requestAnimationFrame(frame);
 }
-const url='/dist/index.html?q=2&fill=1&mute=0';
+const person=options.find(a=>/^--person=[ab]$/.test(a))?.slice(9);
+const url='/dist/index.html?q=2&fill=1&mute=0'+(person?'&person='+person:'');
 const log=await host({url,size,timeoutMs:100000,steps:[
-  {waitFor:'window.game?.ready'},500,'('+observe+')()',47000,
+  {waitFor:'window.game?.ready'+(person?' && window.__personReady':'')},500,'('+observe+')()',47000,
   {waitFor:'!!window.results'},'window.results'
 ]},'out/playback-'+tag+'-'+size.join('x')+'.json');
 const r=log.steps.at(-1).result;

@@ -1,5 +1,5 @@
 // node tools/gpu.mjs tag [--dev] [--portrait] [--quality=0|1|2] [--no-film]
-//                       [--times=23.5,26.5,28.5,35] [--samples=4]
+//                       [--times=23.5,26.5,28.5,35] [--samples=4] [--person=a|b]
 // Use browser GPU queries separately from the real-time playback test. Do
 // not charge the measured replay any query/poll overhead. Timings on ANGLE
 // include driver scheduling, so use repeated samples at fixed camera poses.
@@ -52,9 +52,11 @@ function probe(times,samples) {
   }
   requestAnimationFrame(measure);
 }
-const url=page+'?freeze=1&replay=1&hud=0&fill=1&q='+quality+'&fx='+(options.includes('--no-film')?0:1);
+const person=options.find(a=>/^--person=[ab]$/.test(a))?.slice(9);
+const url=page+'?freeze=1&replay=1&hud=0&fill=1&q='+quality+'&fx='+(options.includes('--no-film')?0:1)
+  +(person?'&person='+person:'');
 const report=await host({url,size,steps:[
-  {waitFor:'window.game?.ready'},'('+probe+')('+JSON.stringify(times)+','+samples+')',
+  {waitFor:'window.game?.ready'+(person?' && window.__personReady':'')},'('+probe+')('+JSON.stringify(times)+','+samples+')',
   {waitFor:'window.gpuResults?.length'},'window.gpuResults'
 ]},'.work/gpu-'+tag+'.json');
 const data=report.steps.at(-1).result.filter(r=>!r.invalid&&r.run);

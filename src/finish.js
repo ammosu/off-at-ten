@@ -11,7 +11,7 @@ export function random(seed=1) {
 }
 
 let grain;
-function noiseSource() {
+export function noiseSource() {
   if(grain)return grain;
   const rnd=random(2042);
   const data=new Uint8Array(512*512*4);

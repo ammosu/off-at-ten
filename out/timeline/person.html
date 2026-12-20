@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d161c">
+<title>Off at Ten · Visitor lighting</title>
+<link rel="icon" href="0150_person_before_b_head.jpg">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    color-scheme:dark;
+    --ground:#0d161c;--light:#f8f4e8;--dim:#bac8ce;--lamp:#ffbe52;--rail:#34454c;
+    --gutter:clamp(12px,2.15vmin,26px);
+    background:var(--ground);color:var(--light);
+    font:16px/1.3 "Segoe UI","Microsoft JhengHei",sans-serif;
+    font-variant-numeric:tabular-nums
+  }
+  body{margin:auto;padding:0 var(--gutter) var(--gutter);max-width:1760px;
+    display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto;
+    min-height:490px;height:100vh;height:100svh}
+  header,nav,footer,.toggles,.files,#cast{display:flex;align-items:center;gap:1rem}
+  header,footer{justify-content:space-between}
+  header{padding:var(--gutter) 0}
+  a,button{color:inherit}
+  a{text-decoration-color:var(--rail);text-underline-offset:.295em}
+  a:hover{color:var(--light);text-decoration-color:currentColor}
+  header a{font-weight:650;font-size:1.0625rem;text-decoration:none}
+  header a span{color:var(--lamp);margin-inline-start:.3em;letter-spacing:.1em}
+  button{font:inherit;background:none;border:0;cursor:pointer;position:relative;padding:0;color:var(--dim)}
+  button:hover{color:var(--light)}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+  button[aria-pressed=true]{color:var(--lamp)}
+  nav button{padding:.375em 0;border-bottom:2px solid transparent}
+  nav button[aria-pressed=true]{border-color:currentColor}
+  main{display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+  #stage{position:relative;user-select:none;flex:none;--split:50%;touch-action:pan-y}
+  #stage img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #stage img:last-of-type{clip-path:inset(0 0 0 var(--split))}
+  #stage[data-pair] img{width:calc(50% - 3px);clip-path:none}
+  #stage[data-pair] img:last-of-type{left:calc(50% + 3px)}
+  #stage[data-pair] :is(input,i),#stage[data-end] i{display:none}
+  #stage i{position:absolute;top:0;bottom:0;left:var(--split);border-left:2px solid var(--lamp);
+    pointer-events:none;transform:translateX(-50%);box-shadow:0 0 3px #130e09}
+  #stage i::after{content:"‹  ›";white-space:pre;position:absolute;top:var(--handle,60%);left:-1px;
+    display:grid;place-items:center;transform:translate(-50%,-50%);font:bold 21px/1 "Segoe UI",sans-serif;
+    width:40px;height:40px;border-radius:50%;color:var(--ground);background:var(--lamp)}
+  #stage input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+  #stage:has(input:focus-visible){outline:2px solid var(--lamp);outline-offset:4px}
+  #stage b{position:absolute;bottom:10px;padding:5px 10px;background:#091319d9;font-size:.78rem;font-weight:500;pointer-events:none}
+  #left{left:10px} #right{right:10px}
+  footer{padding:var(--gutter) 0;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.16rem,2vmin,1.625rem);font-weight:550}
+  .toggles{gap:0}
+  .toggles button{padding:.46em .875em;font-size:.93rem;background:#192932;border-bottom:2px solid transparent}
+  .toggles button[aria-pressed=true]{border-bottom-color:var(--lamp)}
+  .files{color:var(--dim);font-size:.9rem}
+  #frames{position:relative;display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--rail) transparent}
+  #frames button{flex:1 0 103px;min-width:0;white-space:nowrap;text-align:left;padding-block:3px 5px;font-size:.875rem;
+    border-top:2px solid transparent;outline-offset:-2px}
+  #frames button[aria-pressed=true]{border-color:currentColor}
+  #frames img{display:block;width:100%;height:clamp(66px,10svh,128px);object-fit:cover;opacity:.61;margin-bottom:.32em}
+  #frames :is(button[aria-pressed=true],button:hover) img{opacity:1}
+  #cast button {display:flex;align-items:center;gap:.56em;font-size:.95rem;padding:.22em 0}
+  #cast strong{display:grid;place-items:center;width:1.92em;aspect-ratio:1;border:1px solid var(--rail);border-radius:50%;font-size:.93rem}
+  #cast [aria-pressed=true] strong{color:var(--ground);background:var(--lamp);border-color:var(--lamp)}
+  @media(max-width:900px){
+    header{display:grid;grid-template-columns:auto auto;gap:8px}
+    header a{font-size:.96rem}
+    nav{grid-column:1/-1;justify-content:center;gap:clamp(.7rem,4vw,2rem)}
+    #cast{justify-self:end}
+    #cast button{font-size:.86rem}
+    footer{display:grid;grid-template-columns:1fr auto;gap:10px}
+    h1{font-size:1rem}
+    .files{font-size:.83rem;gap:.7rem}
+    .toggles{grid-column:1/-1;order:3}
+    .toggles button{flex:1;padding:.65em .4em}
+    #frames img{height:64px}
+  }
+  @media(max-width:520px){
+    header a span{display:none}
+    #cast{gap:.88em}
+    #cast button{gap:.38em}
+    #stage i::after{width:32px;height:32px}
+    #stage b{padding:.26rem .48rem}
+    #frames button{flex-basis:96px}
+  }
+  @media(max-width:390px){
+    .files{gap:.55rem;font-size:.76rem}
+    #cast button{font-size:.78rem}
+    h1{font-size:.92rem}
+    #cast strong{width:1.63em}
+    nav{font-size:.92rem}
+  }
+  @media(max-width:345px){#cast strong{display:none}.files{gap:.44rem}footer{column-gap:0}.files span{display:none}}
+  @media(max-height:590px) and (orientation:landscape){
+    body{min-height:268px;grid-template-rows:auto minmax(0,1fr) auto auto;--gutter:6px}
+    header,footer{display:flex;gap:8px}
+    header a span,.files,#frames img{display:none}
+    #frames{gap:0}
+    #frames button{flex-basis:auto;text-align:center;padding:6px 11px;font-size:.77rem}
+    h1{font-size:1rem}
+    nav,#cast{gap:.7em;font-size:.85rem}
+    .toggles button{padding:.42em .62em}
+  }
+  @media(max-height:590px) and (orientation:landscape) and (max-width:710px){
+    #cast span{display:none}
+    #cast strong{display:grid}
+    #frames button{min-width:88px}
+  }
+</style>
+<header>
+  <a href="index.html" title="Open the build timeline">Off at Ten <span lang="zh-Hant">十樓下班</span></a>
+  <div id="cast" role="group" aria-label="Visitor">
+    <button data-person="a" aria-label="Visitor A, grey hoodie"><strong>A</strong><span>Grey hoodie</span></button>
+    <button data-person="b" aria-label="Visitor B, white shirt"><strong>B</strong><span>White shirt</span></button>
+  </div>
+  <nav id="groups" aria-label="Views"></nav>
+</header>
+<main>
+  <div id="stage">
+    <img id="a" alt=""><img id="b" alt="">
+    <input type="range" id="divider" min="0" max="100" aria-label="Reveal the original rendering">
+    <i aria-hidden="true"></i><b id="left">Before</b><b id="right">After</b>
+  </div>
+</main>
+<footer>
+  <h1 id="title" aria-live="polite"></h1>
+  <div class="toggles" role="group" aria-label="Comparison mode">
+    <button data-mode="100">Before</button><button data-mode="50">Slide</button>
+    <button data-mode="0">After</button><button data-mode="pair">Both</button>
+  </div>
+  <div class="files"><a id="original" target="_blank" rel="noopener">Before<span> PNG</span></a><a id="updated" target="_blank" rel="noopener">After<span> PNG</span></a></div>
+</footer>
+<div id="frames" role="group" aria-label="Choose a camera"></div>
+<script>
+  'use strict';
+  // All paths are relative so the comparison works offline.
+  // Key, thumbnail, caption, vertical crop and subject position for the slider.
+  const series={
+    Approach:[
+      ['f001','0 s','Office glass, 0 s',25,64],
+      ['f048','23.5 s','Opening doors, 23.5 s',20,59],
+      ['f049','24 s','Beyond the doors, 24 s',17,56],
+      ['f050','24.5 s','Crossing the lobby, 24.5 s',16,68],
+      ['f051','25 s','Two reflections, 25 s',14,17],
+      ['t2525','25.25 s','At the sill, 25.25 s',16,46]
+    ],
+    Mirrors:[
+      ['f052','25.5 s','Rear mirror, 25.5 s',16,67],
+      ['t2575','25.75 s','Two panes, 25.75 s',22,54],
+      ['f053','26 s','Corner seam, 26 s',21,60],
+      ['t2625','26.25 s','In the corner, 26.25 s',25,41],
+      ['f054','26.5 s','Side mirror, 26.5 s',17,24],
+      ['t2675','26.75 s','Passing the rail, 26.75 s',39,81],
+      ['f055','27 s','Turning away, 27 s',49,50],
+      ['f057','28 s','Floor button, 28 s',79,50],
+      ['f059','29 s','Control panel, 29 s',82,50]
+    ],
+    Route:[
+      ['marble','Marble','Polished floor, 12 s',76],
+      ['hall','Office','Office lobby, 16 s',38],
+      ['car','Lift','In the lift, 29 s',32,44],
+      ['ground','Ground floor','Ground floor, 47 s',38],
+      ['glass','Glass','Entrance glass, 48.5 s',35],
+      ['street','Street','Street, 50 s',35]
+    ],
+    Details:[
+      ['collar','Collar','Under the lamps',59],
+      ['head','Face','Office ceiling light',53],
+      ['soles','Shoes','Standing on marble',73],
+      ['stride','Step','Walking on marble',68],
+      ['inside','Reflections','The mirror corner',44]
+    ]
+  };
+  const after='0334_person_after';
+  const firstCloseups=['soles','stride','marble','glass','collar'];
+  // The original close-ups and the extra approach views were shot in
+  // separate runs. The finished series includes every camera.
+  function photos(who,key){
+    const extra=group==='Approach'||key.startsWith('t');
+    const old=extra?'0326_person_prior':firstCloseups.includes(key)?'0152_person_before':'0150_person_before';
+    const filename='_'+who+'_'+key+'.jpg';
+    return [old+filename,after+filename];
+  }
+  const $=id=>document.getElementById(id);
+  const stage=$('stage'),range=$('divider'),frames=$('frames'),groups=$('groups');
+  const view=document.querySelector('main');
+  const modes=document.querySelectorAll('[data-mode]');
+  let group,index,person,ratio=9/16;
+  let mode=matchMedia('(max-width:580px) and (orientation:portrait)').matches?'50':'pair';
+  // Keep quick keyboard advances from cancelling the image currently
+  // loading. Show a pair together after both files have decoded.
+  const cache=new Map();
+  function photo(path){
+    if(!cache.has(path)){
+      const image=new Image();
+      image.src=path;
+      cache.set(path,image);
+    }
+    return cache.get(path);
+  }
+  function compare(oldPath,newPath){
+    const a=photo(oldPath),b=photo(newPath);
+    $('original').href=a.src;
+    $('updated').href=b.src;
+    Promise.all([a.decode(),b.decode()]).then(()=>{
+      if($('updated').href!==b.src)return;
+      $('a').src=a.src;
+      $('b').src=b.src;
+    }).catch(()=>{if($('updated').href===b.src)$('title').textContent='One of these PNGs is missing';});
+  }
+  function fit(){
+    const pair=mode==='pair', gap=pair?6:0;
+    const r=pair?ratio*2:ratio;
+    const w=Math.min(view.clientWidth-gap,view.clientHeight*r);
+    stage.style.width=w+gap+'px';
+    stage.style.height=w/r+'px';
+    const left=w*Number(range.value)/100;
+    $('left').hidden=!pair&&left<65;
+    $('right').hidden=!pair&&w-left<61;
+  }
+  function pressed(button,value){button.setAttribute('aria-pressed',String(value))}
+  function setMode(which,amount=which){
+    mode=which;
+    const pair=mode==='pair';
+    const p=pair?50:+amount;
+    range.disabled=pair;
+    range.value=p;
+    range.setAttribute('aria-valuetext',p+'% before, '+(100-p)+'% after');
+    stage.style.setProperty('--split',p+'%');
+    stage.toggleAttribute('data-pair',pair);
+    stage.toggleAttribute('data-end',!p||p===100);
+    modes.forEach(button=>pressed(button,button.dataset.mode===mode));
+    fit();
+  }
+  function select(who,name,i){
+    const list=series[name];
+    index=(i+list.length)%list.length;
+    if(group!==name||person!==who){
+      person=who;
+      group=name;
+      ratio=name==='Mirrors'||name==='Approach'?9/16:8/9;
+      frames.replaceChildren();
+      for(const [j,[key,title,caption,crop]] of list.entries()){
+        const btn=document.createElement('button');
+        const image=new Image();
+        image.alt='';
+        image.src=photo(photos(person,key)[1]).src;
+        image.style.objectPosition='50% '+crop+'%';
+        btn.title=caption;
+        btn.append(image,title);
+        btn.onclick=()=>select(person,name,j);
+        frames.append(btn);
+      }
+      for(const btn of groups.children)pressed(btn,btn.textContent===name);
+      for(const btn of $('cast').children)pressed(btn,btn.dataset.person===person);
+    }
+    const [key,,caption,,centre=50]=list[index];
+    stage.style.setProperty('--handle',key==='soles'||key==='stride'?'32%':name==='Details'?'81%':'59%');
+    $('title').textContent=caption;
+    document.title=caption+' · Visitor '+person.toUpperCase()+' · Off at Ten';
+    compare(...photos(person,key));
+    const subject=person==='a'?'grey hoodie':'white shirt';
+    $('a').alt=caption+', '+subject+', before relighting';
+    $('b').alt=caption+', '+subject+', after relighting';
+    for(const [j,btn] of [...frames.children].entries())pressed(btn,index===j);
+    const active=frames.children[index];
+    frames.scrollLeft=active.offsetLeft+(active.clientWidth-frames.clientWidth)/2;
+    history.replaceState(null,'','#'+person+'-'+key);
+    setMode(mode,mode==='50'?centre:mode);
+  }
+  range.oninput=()=>setMode('50',range.value);
+  modes.forEach(btn=>btn.onclick=()=>{
+    const m=btn.dataset.mode;
+    setMode(m,m==='50'?(series[group][index][4]??50):m);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.target===range||event.altKey||event.metaKey||event.ctrlKey)return;
+    if(['ArrowLeft','ArrowRight'].includes(event.key)){
+      event.preventDefault();
+      select(person,group,index+(event.key==='ArrowRight'?1:-1));
+    }
+  });
+  for(const b of $('cast').children)b.onclick=()=>select(b.dataset.person,group,index);
+  for(const name of Object.keys(series)){
+    const button=document.createElement('button');
+    button.textContent=name;
+    button.onclick=()=>select(person,name,0);
+    groups.append(button);
+  }
+  function openView(){
+    const [id,key]=location.hash.slice(1).split('-');
+    const name=Object.keys(series).find(k=>series[k].some(row=>row[0]===key));
+    const groupName=name||'Mirrors';
+    select(id==='a'?'a':'b',groupName,series[groupName].findIndex(row=>row[0]===(name?key:'f054')));
+  }
+  openView();
+  addEventListener('hashchange',openView);
+  new ResizeObserver(fit).observe(view);
+</script>
+</html>

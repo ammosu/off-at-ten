@@ -40,7 +40,7 @@ const hall=createLandings(building,ctx);
 const upper=createUpper(building,ctx);
 const cabin=group(scene), car=createCar(cabin,ctx);
 const ground=group(building), night=createNight(ground,ctx);
-const visitor=createVisitor(group(scene));
+const visitor=createVisitor(group(scene),visitorReady);
 hall.track(visitor);
 const reflect=reflections(renderer,scene,ctx,car.mirrors,building);
 const film=cameraFilm(renderer);
@@ -162,11 +162,21 @@ let primed=false;
 function prepare(){
   if(primed)return;
   primed=true;
+  prepareReplay([0,8.2,23.5,25.5,26.5,28.5,35,44,48]);
+}
+function prepareReplay(times){
   const oldTime=t,oldMode=mode;
   mode='replay';
-  for(t of [0,8.2,23.5,25.5,26.5,28.5,35,44,48])render(true);
+  for(t of times)render(true);
   t=oldTime;
   mode=oldMode;
+}
+function visitorReady(){
+  // The optional mesh arrives after prepare(). Prime its first glass
+  // reflection and measured stride table before the Replay click.
+  if(mode==='title'&&warm)prepareReplay([0]);
+  // A frozen photograph has no next frame to reveal the loaded GLB.
+  if(frozen||mode==='title')render();
 }
 function render(warming=false){
   if(contextLost)return;
@@ -192,7 +202,6 @@ function render(warming=false){
   cabin.position.y=lift.y;
   const riding=inCabin(pose);
   cabin.visible=riding || (lift.door>0 && Math.abs(pose.y-lift.y)<3);
-  if(cabin.visible) car.update(lift,t,q,walking?activeButton:null,pose);
   building.visible=!riding || lift.door>0;
   if(building.visible){
     hall.update(f,lift,t);
@@ -204,6 +213,7 @@ function render(warming=false){
   }
   renderer.info.reset();
   visitor.update({t,pose,lift,mode,q});
+  if(cabin.visible) car.update(lift,t,q,walking?activeButton:null,pose,mode==='title'?null:visitor.occluder);
   visitor.setReflection(mode!=='title');
   reflect(camera,f,lift,q);
   visitor.setReflection(false);

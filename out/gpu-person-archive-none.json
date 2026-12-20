@@ -1,0 +1,983 @@
+{
+  "ok": true,
+  "steps": [
+    {
+      "ms": 28
+    },
+    {
+      "ms": 1
+    },
+    {
+      "ms": 1699
+    },
+    {
+      "ms": 4,
+      "result": [
+        {
+          "run": 0,
+          "t": 0,
+          "submit": 4.200000047683716,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.69048
+        },
+        {
+          "run": 0,
+          "t": 12,
+          "submit": 16.899999976158142,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 6.8016
+        },
+        {
+          "run": 0,
+          "t": 23.5,
+          "submit": 48.90000009536743,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 43.37368
+        },
+        {
+          "run": 0,
+          "t": 25.5,
+          "submit": 5.700000047683716,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 4.82032
+        },
+        {
+          "run": 0,
+          "t": 26,
+          "submit": 3.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.12612
+        },
+        {
+          "run": 0,
+          "t": 26.5,
+          "submit": 3.8000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 14.97276
+        },
+        {
+          "run": 0,
+          "t": 27,
+          "submit": 4.800000071525574,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 3.2216799999999997
+        },
+        {
+          "run": 0,
+          "t": 29,
+          "submit": 5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.18668
+        },
+        {
+          "run": 0,
+          "t": 35,
+          "submit": 1.100000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.06712
+        },
+        {
+          "run": 0,
+          "t": 44,
+          "submit": 112.79999995231628,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 94.43276
+        },
+        {
+          "run": 0,
+          "t": 47,
+          "submit": 6.400000095367432,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.9875599999999998
+        },
+        {
+          "run": 0,
+          "t": 49.5,
+          "submit": 4.299999952316284,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.71848
+        },
+        {
+          "run": 1,
+          "t": 0,
+          "submit": 1.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.57384
+        },
+        {
+          "run": 1,
+          "t": 12,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.35188
+        },
+        {
+          "run": 1,
+          "t": 23.5,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.8198
+        },
+        {
+          "run": 1,
+          "t": 25.5,
+          "submit": 2.299999952316284,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 3.0177199999999997
+        },
+        {
+          "run": 1,
+          "t": 26,
+          "submit": 3,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.95492
+        },
+        {
+          "run": 1,
+          "t": 26.5,
+          "submit": 3.100000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.9423199999999998
+        },
+        {
+          "run": 1,
+          "t": 27,
+          "submit": 2.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.6311199999999997
+        },
+        {
+          "run": 1,
+          "t": 29,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.1868
+        },
+        {
+          "run": 1,
+          "t": 35,
+          "submit": 0.8999999761581421,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.11324
+        },
+        {
+          "run": 1,
+          "t": 44,
+          "submit": 2,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.6261999999999999
+        },
+        {
+          "run": 1,
+          "t": 47,
+          "submit": 1.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.46388
+        },
+        {
+          "run": 1,
+          "t": 49.5,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.3089999999999997
+        },
+        {
+          "run": 2,
+          "t": 0,
+          "submit": 1.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.5724
+        },
+        {
+          "run": 2,
+          "t": 12,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.3341999999999998
+        },
+        {
+          "run": 2,
+          "t": 23.5,
+          "submit": 1.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.76404
+        },
+        {
+          "run": 2,
+          "t": 25.5,
+          "submit": 2,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 2.99192
+        },
+        {
+          "run": 2,
+          "t": 26,
+          "submit": 2.700000047683716,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.8207999999999998
+        },
+        {
+          "run": 2,
+          "t": 26.5,
+          "submit": 2.799999952316284,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.6559599999999999
+        },
+        {
+          "run": 2,
+          "t": 27,
+          "submit": 2.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.7066399999999997
+        },
+        {
+          "run": 2,
+          "t": 29,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.1667199999999998
+        },
+        {
+          "run": 2,
+          "t": 35,
+          "submit": 0.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.17548
+        },
+        {
+          "run": 2,
+          "t": 44,
+          "submit": 1.7000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.6174
+        },
+        {
+          "run": 2,
+          "t": 47,
+          "submit": 1.7000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.44544
+        },
+        {
+          "run": 2,
+          "t": 49.5,
+          "submit": 1.100000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.34736
+        },
+        {
+          "run": 3,
+          "t": 0,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.5662399999999999
+        },
+        {
+          "run": 3,
+          "t": 12,
+          "submit": 0.7000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.33348
+        },
+        {
+          "run": 3,
+          "t": 23.5,
+          "submit": 1.2000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.7405999999999997
+        },
+        {
+          "run": 3,
+          "t": 25.5,
+          "submit": 2,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 2.9236
+        },
+        {
+          "run": 3,
+          "t": 26,
+          "submit": 2.399999976158142,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.89864
+        },
+        {
+          "run": 3,
+          "t": 26.5,
+          "submit": 3.1999999284744263,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.77388
+        },
+        {
+          "run": 3,
+          "t": 27,
+          "submit": 2,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.68112
+        },
+        {
+          "run": 3,
+          "t": 29,
+          "submit": 1.1999999284744263,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.0604
+        },
+        {
+          "run": 3,
+          "t": 35,
+          "submit": 0.6000000238418579,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.14544
+        },
+        {
+          "run": 3,
+          "t": 44,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.6599599999999999
+        },
+        {
+          "run": 3,
+          "t": 47,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.4486
+        },
+        {
+          "run": 3,
+          "t": 49.5,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.33736
+        },
+        {
+          "run": 4,
+          "t": 0,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.57564
+        },
+        {
+          "run": 4,
+          "t": 12,
+          "submit": 0.6000000238418579,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.3417999999999999
+        },
+        {
+          "run": 4,
+          "t": 23.5,
+          "submit": 1.2000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.7538799999999997
+        },
+        {
+          "run": 4,
+          "t": 25.5,
+          "submit": 1.899999976158142,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 3.01716
+        },
+        {
+          "run": 4,
+          "t": 26,
+          "submit": 2.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 3.2250799999999997
+        },
+        {
+          "run": 4,
+          "t": 26.5,
+          "submit": 3.100000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.8992
+        },
+        {
+          "run": 4,
+          "t": 27,
+          "submit": 2.1999999284744263,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.7545599999999997
+        },
+        {
+          "run": 4,
+          "t": 29,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.0650399999999998
+        },
+        {
+          "run": 4,
+          "t": 35,
+          "submit": 0.6000000238418579,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.11212
+        },
+        {
+          "run": 4,
+          "t": 44,
+          "submit": 1.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.649
+        },
+        {
+          "run": 4,
+          "t": 47,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.4712799999999997
+        },
+        {
+          "run": 4,
+          "t": 49.5,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.37728
+        },
+        {
+          "run": 5,
+          "t": 0,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.5642
+        },
+        {
+          "run": 5,
+          "t": 12,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.31064
+        },
+        {
+          "run": 5,
+          "t": 23.5,
+          "submit": 1.2000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.76368
+        },
+        {
+          "run": 5,
+          "t": 25.5,
+          "submit": 2,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 3.01936
+        },
+        {
+          "run": 5,
+          "t": 26,
+          "submit": 2.600000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.92496
+        },
+        {
+          "run": 5,
+          "t": 26.5,
+          "submit": 2.899999976158142,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.98992
+        },
+        {
+          "run": 5,
+          "t": 27,
+          "submit": 2.100000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.70436
+        },
+        {
+          "run": 5,
+          "t": 29,
+          "submit": 1.2000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.1239999999999997
+        },
+        {
+          "run": 5,
+          "t": 35,
+          "submit": 0.6999999284744263,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.10932
+        },
+        {
+          "run": 5,
+          "t": 44,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.64872
+        },
+        {
+          "run": 5,
+          "t": 47,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.45504
+        },
+        {
+          "run": 5,
+          "t": 49.5,
+          "submit": 0.7999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.35668
+        },
+        {
+          "run": 6,
+          "t": 0,
+          "submit": 1.4000000953674316,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.53312
+        },
+        {
+          "run": 6,
+          "t": 12,
+          "submit": 0.7000000476837158,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.33928
+        },
+        {
+          "run": 6,
+          "t": 23.5,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.73128
+        },
+        {
+          "run": 6,
+          "t": 25.5,
+          "submit": 1.7999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 3.029
+        },
+        {
+          "run": 6,
+          "t": 26,
+          "submit": 2.299999952316284,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.8159199999999998
+        },
+        {
+          "run": 6,
+          "t": 26.5,
+          "submit": 2.799999952316284,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.7076799999999999
+        },
+        {
+          "run": 6,
+          "t": 27,
+          "submit": 1.899999976158142,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.6855599999999997
+        },
+        {
+          "run": 6,
+          "t": 29,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.1429199999999997
+        },
+        {
+          "run": 6,
+          "t": 35,
+          "submit": 0.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.14724
+        },
+        {
+          "run": 6,
+          "t": 44,
+          "submit": 1.3000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.6458
+        },
+        {
+          "run": 6,
+          "t": 47,
+          "submit": 0.9000000953674316,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.47416
+        },
+        {
+          "run": 6,
+          "t": 49.5,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.33948
+        },
+        {
+          "run": 7,
+          "t": 0,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 194,
+          "triangles": 520256,
+          "gpu": 1.5728
+        },
+        {
+          "run": 7,
+          "t": 12,
+          "submit": 0.7999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 81,
+          "triangles": 200218,
+          "gpu": 1.34028
+        },
+        {
+          "run": 7,
+          "t": 23.5,
+          "submit": 1.4000000953674316,
+          "width": 1920,
+          "height": 1080,
+          "calls": 237,
+          "triangles": 512630,
+          "gpu": 2.72376
+        },
+        {
+          "run": 7,
+          "t": 25.5,
+          "submit": 1.899999976158142,
+          "width": 1920,
+          "height": 1080,
+          "calls": 436,
+          "triangles": 1011893,
+          "gpu": 2.95876
+        },
+        {
+          "run": 7,
+          "t": 26,
+          "submit": 2.200000047683716,
+          "width": 1920,
+          "height": 1080,
+          "calls": 568,
+          "triangles": 1031398,
+          "gpu": 2.8083199999999997
+        },
+        {
+          "run": 7,
+          "t": 26.5,
+          "submit": 2.600000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 747,
+          "triangles": 1231820,
+          "gpu": 1.7785199999999999
+        },
+        {
+          "run": 7,
+          "t": 27,
+          "submit": 1.8000000715255737,
+          "width": 1920,
+          "height": 1080,
+          "calls": 487,
+          "triangles": 983116,
+          "gpu": 2.66144
+        },
+        {
+          "run": 7,
+          "t": 29,
+          "submit": 2.100000023841858,
+          "width": 1920,
+          "height": 1080,
+          "calls": 267,
+          "triangles": 627485,
+          "gpu": 3.16904
+        },
+        {
+          "run": 7,
+          "t": 35,
+          "submit": 1,
+          "width": 1920,
+          "height": 1080,
+          "calls": 38,
+          "triangles": 98130,
+          "gpu": 2.19228
+        },
+        {
+          "run": 7,
+          "t": 44,
+          "submit": 1.7999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 322,
+          "triangles": 1251807,
+          "gpu": 1.6678
+        },
+        {
+          "run": 7,
+          "t": 47,
+          "submit": 1.2999999523162842,
+          "width": 1920,
+          "height": 1080,
+          "calls": 286,
+          "triangles": 1798459,
+          "gpu": 2.42728
+        },
+        {
+          "run": 7,
+          "t": 49.5,
+          "submit": 1.5,
+          "width": 1920,
+          "height": 1080,
+          "calls": 165,
+          "triangles": 1488134,
+          "gpu": 2.3464
+        }
+      ]
+    }
+  ],
+  "console": [],
+  "errors": [],
+  "shots": [],
+  "ms": 3106
+}

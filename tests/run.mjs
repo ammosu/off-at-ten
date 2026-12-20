@@ -10,6 +10,7 @@ import './scooters.mjs';
 import './scooter-sides.mjs';
 import './steering.mjs';
 import './commuters.mjs';
+import './scan-rendering.mjs';
 import { runVisitorTests } from './visitor.mjs';
 import assert from 'node:assert/strict';
 import { D, floorY, floors, nearestFloor } from '../src/dimensions.js';

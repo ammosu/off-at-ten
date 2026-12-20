@@ -159,7 +159,15 @@ export function createLandings(scene) {
     doors(g,-D.spacing,finishes);
     return {f,g,set};
   });
-  return {buttons:hall.buttons, track:hall.track, update(f,lift,t) {
+  function track(visitor) {
+    hall.track(visitor);
+    if (visitor.facade) {
+      finishes.stone.defines.SCAN_SHADOW = 1;
+      finishes.stone.uniforms.chest = {value:visitor.facade.chest};
+      finishes.stone.uniforms.palm = {value:visitor.facade.palm};
+    }
+  }
+  return {buttons:hall.buttons, track, update(f,lift,t) {
     decor.position.y=floorY(f);
     upper.visible=f!==1; lower.visible=!upper.visible;
     shared.night.value=f===1?1:0;

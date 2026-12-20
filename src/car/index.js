@@ -190,9 +190,9 @@ export function createCar(parent, ctx) {
   });
   return {
     mirrors, buttons:panel.buttons,
-    update(lift,t,quality,activeButton,pose) {
+    update(lift,t,quality,activeButton,pose,occluder) {
       const skinX=animateDoors(lift.door,lift.edge);
-      finish.update(lift,skinX,pose);
+      finish.update(lift,skinX,pose,occluder);
       panel.update(lift,t,activeButton);
     }
   };

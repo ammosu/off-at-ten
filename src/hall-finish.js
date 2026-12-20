@@ -61,6 +61,16 @@ export function slab(uniforms) {
   return finish('Honed marble slab',roomLight+detail+`
     uniform float night;
     uniform vec3 tint;
+    #ifdef SCAN_SHADOW
+    uniform vec4 chest, palm;
+    float visitorShadow(vec4 centre,vec2 radius) {
+      // Project down from the troffer, widening the penumbra with the
+      // distance from the stone. World coordinates work in reflections.
+      vec2 delta = world.xy-centre.xy+vec2(.11,.55)*centre.z;
+      vec2 offset = delta/(radius+.45*max(0.,centre.z));
+      return centre.w*exp(-dot(offset,offset));
+    }
+    #endif
     // A mineral line displaced at three scales. Lateral banding is
     // correlated along its length, with a branching hairline at the edge.
     float fracture(vec2 p,vec2 direction,float span,float width) {
@@ -296,6 +306,12 @@ export function slab(uniforms) {
         float flood=bell(d.y*6.4)*bell((d.x-.306)*3.77)*bell((h-1.28)*1.99);
         result+=vec3(.088,.092,.112)*beams+vec3(.019,.034,.057)*flood;
       }
+      #ifdef SCAN_SHADOW
+        if (chest.w+palm.w>0.) {
+          result *= 1.-.20*visitorShadow(chest,vec2(.24,.56));
+          result *= 1.-.34*visitorShadow(palm,vec2(.069,.052));
+        }
+      #endif
       return result;
     }
   `,uniforms);

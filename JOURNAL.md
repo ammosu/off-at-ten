@@ -422,7 +422,7 @@ Split the scooter finish from the car paint shader. Traced shop and soffit highl
 
 Compared 1842_scooter_materials_* with 1847_scooter_personal_*. Built a bolted carrier, two-part lockable case, lamp variants including the small pair on the cream electric, mirror helmet and dropped strap, spare helmet on the back pad, mesh seat cover, phone cradle, carrier bag and folded cape gathered at the grocery hook, and a wire basket. The black and white pair, yellow shield, case, rack and red bag now line up much better with f_097. The new cargo, seats and errands sheets show how each addition is supported. Changed the registration stamp construction and made the rail one smooth continuous tube. Moved a blue commuter forward 71 mm when its box went beyond the end of the bay. Adjusted the two tight pairs after checking the wider rails.
 
-Both production builds passed npm test and the render jobs. Visual inspection of the 1847 along view revealed a black rectangle reflected in the paving. The basket floor had 16 zero normals at a collapsed ring. Replacing those quads with a fan of triangles cleared the defect in the exact same shot, .work/fansmooth_along.jpg. Added a test for unit normals on all parked meshes at every LOD. A new supplemental twenty-second close pass, node tools/scooter-probe.mjs, measured 27.23 fps for the original production page, 25.78 for materials on High, 1920 × 1080. Suspect substantial run-to-run variation and want to reduce peak submission counts in any event. Next up, riders, lights, wheel motion and performance.
+Both production builds passed npm test and the render jobs. Visual inspection of the 1847 along view revealed a black rectangle reflected in the paving. The basket floor had 16 zero normals at a collapsed ring. Replacing those quads with a fan of triangles cleared the defect in the exact same shot, .work/fansmooth_along.png. Added a test for unit normals on all parked meshes at every LOD. A new supplemental twenty-second close pass, node tools/scooter-probe.mjs, measured 27.23 fps for the original production page, 25.78 for materials on High, 1920 × 1080. Suspect substantial run-to-run variation and want to reduce peak submission counts in any event. Next up, riders, lights, wheel motion and performance.
 
 
 
@@ -604,3 +604,234 @@ The five pre-street frames at 0, 9, 23.5, 35 and 41 s matched the original PNGs 
 The turntable and all street photographs reproduced exactly. In the two extra basement angles, five pixels in garage and six in aisle varied by a single colour level. The optional loader still fails the separate offline-test.mjs literal string check. The [browser check](out/scooters-offline-final.json) denied every subresource, found zero requests and passed for replay, walking and sound.
 
 The 2110_scooter_readme pictures check both README entry points. All 27 gallery pairs decoded at matching dimensions. Made camera choices visible on a 568 × 320 landscape screen and rechecked dragging, keys and all series. Rebuilt again at 21:11 with the same SHA-256 as the timed file. npm test passed. Reopened production, checked all 16 fixed views byte for byte against 21:01 and verified the 18 local links in the vehicle section. No console errors or failed requests.
+
+## 2026-12-20 · Person integration
+
+### 01:53 · What the mirrors show before relighting
+
+Read the project notes, the scan and procedural visitor, the light positions, both kinds of reflection camera and the phone pass. Saved original 720 × 1280 replays at 25.5, 26, 26.5, 27, 28 and 29 s in `out/timeline/0150_person_before_*`, including a control without the optional model. Saved both outside views in each room. First attempt at the stationary shoe close-up pointed the wrong way. Kept it and corrected the azimuth in `0152_person_before_*_soles`. The extra stride, marble, glass and collar angles show the turn and what happens under a moving foot. Comparison sheets with the supplied stills stay in .work only.
+
+Mean display values over small patches. Y′ uses 0.213 R + 0.715 G + 0.072 B on the 0–255 scale. The cloth and skin samples are tone guides. The models have different clothes, the 26.5 s neck crop is much tighter on A and the darkest part of the reference is a lower garment in shadow. No shoe contact is legible in these phone views.
+
+Time | Source | Forehead / cheek / neck Y′ | Light cloth | Dark cloth | Wall | Floor
+---|---|---:|---:|---:|---:|---:
+25.5 | Reference | 173 / 138 / 104 | 187 | 58 (outer) | 188 | 64
+25.5 | A | 148 / 137 / 143 | 199 | 58 (trousers) | 184 | 59
+25.5 | B | 158 / 148 / 138 | 191 | 58 (trousers) | 184 | 59
+26.5 | Reference | — / — / 66 | 155 | 18 | 166 | 172
+26.5 | A | — / — / 155 | 227 | 48 | 167 | 170
+26.5 | B | — / — / 150 | 229 | 53 | 167 | 170
+
+The rear reflection has a good cheek level, but almost no drop to the neck. RGB at the neck is 165/139/122 and 168/133/111 against 120/100/98 in the still. The side reflection has bright, flat chests. The floor and wall already agree within five levels. The face needs overhead light with real shade from the head, less orange on the shirt, and much less fill under the chin. Outside, both people seem suspended above the stone and carpet. The floor already includes the mesh in its projected reflection. The lighting should follow actual mesh coordinates, independent of camera and mirror. No animation changes planned.
+
+Added a person option to the existing real-time probe and a matched camera script. A few original A loads logged a failed request despite a visible model and the readiness flag. Investigating this and irregular host timing with repeats before drawing conclusions about performance.
+
+### 01:58 · Loading and the controls
+
+On opening a frozen 26.5 s URL the mesh decoded but never reached the presented frame. Added an optional ready callback to createVisitor and createScan to redraw a frozen camera and reversed the loader's search order on dist/ so it goes straight to the project asset. No changes to the pose solver. Tested six new frozen loads and rebuilt. All 34 pictures in 0157_person_ready match the before set pixel for pixel after a seek. The 16 s marble in the first close-up reads Y′ 209 under A's far heel and 204 at the toe, 197 and 193 on B. There is no dark edge. Kept a separate 51-image no-person control under .work for all three quality levels. Node suite passed.
+
+Initial real-time High measurements at 1920 × 1080 through tools/profile.mjs, development page. The GPU reports the RX 9070 XT via ANGLE D3D11. These are actual frame intervals. Startup and preparation excluded.
+
+Before | fps | p95 ms | max ms | over 20 ms | p95 CPU submission ms
+---|---:|---:|---:|---:|---:
+[Default](out/perf-person-before-none-1920x1080.json) | 31.86 | 87.7 | 498.6 | 525 | 2.9
+[A](out/perf-person-before-a-1920x1080.json) | 38.50 | 73.7 | 1339.1 | 394 | 3.2
+[B](out/perf-person-before-b-1920x1080.json) | 27.46 | 97.9 | 752.6 | 669 | 3.3
+
+[Repeat default](out/perf-person-baseline-repeat-none-1920x1080.json) measured 30.26 fps, [repeat A](out/perf-person-baseline-repeat-a-1920x1080.json) 27.64. Both A probes reported a failed request despite having waited for the displayed model. In a separate freeze test even a flagged request had status 200 and 2,225,940 decoded bytes. Still seeing this intermittently after moving the transfer out of synchronous scene construction, now on both models. Trying a single arrayBuffer read. GPU timer results are highly variable even in the unchanged scene. At 23.5 s seven [default GPU queries](out/gpu-person-before-none.json) ranged from 19.7 to 120 ms. A [matched A run](out/gpu-person-before-a.json) ranged from 6.4 to 166.8 ms and [B](out/gpu-person-before-b.json) from 28.9 to 174.6 ms. Will test again later.
+
+### 02:04 · Doorway light and the side mirror
+
+Before changing the shader I repeated the High probe on the rebuilt page after the frozen redraw fix. [Default](out/perf-person-ready-none-1920x1080.json) was 24.75 fps, [A](out/perf-person-ready-a-1920x1080.json) 25.59 and [B](out/perf-person-ready-b-1920x1080.json) 28.33, this time without request errors. Kept the model transfer as a single binary read and GLTFLoader.parseAsync. Loading from dist/ requests the parent first. An initial template typo and a reserved GLSL word were caught by the build and host. The six 0201_person_lamps frames show that failed trial with no mesh. Corrected both and checked the rebuilt pages for the next two series.
+
+0202_person_ceiling uses the three actual upstairs fluorescent panels, two opal panels and all ten car lamps from the ceiling layout, eight area samples along the pair of ground lobby strips and the banks by the arcade posts. A disc approximation rounds the terminator. A small volume carried by the head casts shade separately towards each lamp. This uses the finished skin pose without changing the movement. The side-mirror neck dropped from 155/150 to 98/92 Y′ for A/B, and the light fabric from 227/229 to 175/160. But the rear view darkened the cheeks from 137/148 to 109/120. The figures were also dimmer than the level of the shopfront at the glass.
+
+0203_person_reveal adds the cool indirect return from the header as the door opens, broad fill from the street and softer transition at each arcade lamp. Rear cheek is now 126/138 and neck 113/105, versus 138 and 104 on the plate. Side cloth is 181/166 with wall 167. Viewing each pair against the same six reference times, the new shirt is much less luminous and there is some separation around the collar. The close-ups still show painted highlights on the parting and glasses, flat hands, peach-coloured white cotton and a second set of shadows in the hoodie. The far heel remains entirely ungrounded. Both complete production runs were free of browser errors.
+
+### 02:13 · Reading the atlas and following the real outsole
+
+0207_person_fabric keeps the full-resolution base and normal textures. Once per load I measure a two-channel, quarter-resolution guide from the colour bitmap. Three increasing filter radii respect brightness and colour edges to avoid dragging a collar into a neck. The shader uses the broad field to partially remove the painted light. It also separates warm skin from cream cotton. No source bitmap is saved. Comparing the head and car pairs, the top of A's hair has fewer white streaks and B's shirt loses the peach cast while retaining its sheen and folds. At 25.5 s the cloth on B went from 170/162/156 RGB to 166/162/158. The painted shadow in A's hoodie was still strong.
+
+0209_person_weave separates that darker grey cloth from hair and raises the amount of correction. Sampled the guide at the original UVs and grouped the samples by bind-pose normal Y below −0.6, between −0.2 and +0.2, and above +0.6. Approximate median display values before the new room light were 100/137/154 → 116/135/144 on A's outer cloth, 186/205/215 → 194/206/212 on B's blouse. Skin selection covered 90/99% of the warm face test samples, 99/100% of hands and under 1% of the two cloth patches. Checking each production series against the same plate and outside angles, the remaining problems are brightest at deck level.
+
+Measured skinned vertices. At 16 s both soles touch or penetrate the floor by a few millimetres. At 24.2 s on B the lifted heel is 112 mm up, the toe about 93 mm. At 26 s another heel nearly touches while its toe tips up. Reused the existing solid-floor mask so the new shadow cannot bridge the shaft gap. The first 0211_person_soles test logged a Three blending error, corrected by enabling premultiplied alpha for the multiplicative pass. 0211_person_pressure rebuilt cleanly. It samples heel, waist, ball and toe separately on the animated geometry. On the standing shoe the floor just beyond the heel and toe dropped from Y′ 204/199 to 167/159 on A and 197/193 to 158/140 on B. The tight dark line under the flat sole looks convincing. In the walking view the high foot needs a much wider soft patch beneath it. Next, project the body and lower legs under the overhead fixtures.
+
+### 02:19 · Floor and glazing
+
+0214_person_pool takes the light-weighted mean direction and spread at hip height, adds a diffuse contribution from the body and smaller shadows under the lower legs. The broad patch beside B's shoe now reads 162, the heel 134 and the arch 143 Y′. The return from the marble still reads through the moving shadow. In the side view at 24.2 s one toe bears the weight and the other shoe has soft shade with no hard rim. The first-person camera retains the shadow even while the body is hidden.
+
+As a separate test I suppressed the skinned draw in one reflection pass at a time, keeping the same contact, pose and room. On 800 × 900 comparison frames I counted pixels changing by at least 3 Y′ and measured mean absolute change there. White marble at 12 s changed by 5.9/5.7 on A/B, the dark inlay at a grazing angle by 6.9/6.5, ground lobby tiles by 13.5/14.1 and the outside paving by 19.6/18.7. So the live rough floor pass is already doing useful work. No additional capture is needed. The head-on shot through the open entrance gap correctly showed no reflected figure there. A side view at 47 s looking across a closed pane changed 11,935/9,658 pixels by 10.8/11.4 on average, interrupted by the stripe as it should be. Both tests logged cleanly.
+
+Rechecked the production build without a person against the original at 17 times and three quality levels. All 51 PNGs were byte identical. npm test passed. Next, on the body, the glancing shot through the cab doorway still shows daylight on the underside of the chin and little or no difference between the inside and outside of a sleeve.
+
+### 02:27 · Cavity light, bounce and a misplaced wall shadow
+
+0219_person_folds estimates short-range occlusion once at load. Facing patches as small discs share their solid angles through a local search, taking triangle area and normal into account. In the comparison at 26.5 s the neck went from 96/94 to 83/78 Y′ and the shaded part of the shirt began to look more recessed. The same change was too dark at the entrance. In 0221_person_return I adjusted the doorway fill, added a broad reflection of the carpet and laminate and evaluated the occlusion between the posed limbs per vertex. Rear-mirror neck is now 101/94 and cheek 130/143. A patch of A's white shoe just above the carpet went from RGB 145/142/138 to 149/140/135 at constant Y′ 142.
+
+0223_person_corner moved the shadow on the lower cabin lining from the camera to the rider. Correct side in the outside view, but the time lag between the lens and the torso caused a noticeable late change across the entire rear panel. The wall at 25.5 s rose to 197 from 184. In 0225_person_panel the rider's eye path controls that original broad shadow, and the actual torso adds occlusion only within 66 cm. Kept the varnish and exposure response attached to the camera. The same wall returned to 184, with 167 at 26.5 s. All four production sets were compared against the previous views, with no shader or request errors. Another 51/51 equal default frames after the first wall change. No changes to the arm or leg solver.
+
+The host settled. At 26 s fixed-time GPU medians on the intermediate build were [2.79](out/gpu-person-corner-none.json), [3.71](out/gpu-person-corner-a.json) and [3.45](out/gpu-person-corner-b.json) ms. Repeated the full High 1920 × 1080 baseline from a saved copy of the untouched production HTML in scratch space, adding only a base URL so its relative GLB requests still resolve. Used the same profile probe pointed at that page. [Default](out/perf-person-archive-none-1920x1080.json), [A](out/perf-person-archive-a-1920x1080.json) and [B](out/perf-person-archive-b-1920x1080.json) ran 60.01/60.01/60.02 fps, frame p95 17.8/17.7/17.8 ms, submit p95 2.1/2.6/2.8 ms, zero frames over 20 ms in all three. These are a much more useful comparison for the finished shaders. Next check the reflection of the lights themselves on skin and cloth.
+
+### 02:36 · Materials, clearances and the door test
+
+0227_person_sheen uses distinct dielectric roughness for cotton, dark trousers, skin, hair, a canvas trainer and the smooth black heel. The half vector uses the eye of each bounce. The lobe widens with the fixture's angular size, and across the hair. At 25.5 s A/B hair Y′ went from 60/65 to 64/70. In the car the top of B's head catches a soft ochre strip. Skin changed by only a level or two. There is no metal term.
+
+Compared eight low viewpoints with the floor receiver enabled and disabled. At 47 s the raised shoe on B has 88–105 mm clearance. Its shadow on the busy granite was almost invisible. 0229_person_stride includes each knee in the broad lobe and uses a slower falloff for the solid angle under a raised shoe. Across changed pixels on the ground lobby shot of B, the 90th percentile of the difference went from 19 to 25 Y′. The small dark edge is still confined to the toe of the supporting shoe. On the unchanged motion some loaded soles dip slightly into the floor and there are brief moments with both feet above it.
+
+0232_person_rim addresses the pale colour painted through the glasses. Isolated the narrow depth range occupied by the rims in the supplied A mesh, including the tilt of its front surface. Checked a mask in front, side and three-quarter views to avoid the bridge of the nose. The temples already had the right colour. A separate, smoother material responds to the light above. Of 34 production frames only the 12 showing A's glasses changed. In 0235_person_aperture I eased the very dark lower rim and corrected the heel and toe sampling positions on B. A fixed-step comparison against every shoe vertex over 3,001 poses found the original sampled B clearance up to 14.3 mm too high as the shoe rolls forward. With the revised sections the worst gap is 1.65 mm.
+
+A watch photograph uses a free eye while the figure keeps its replay pose. I found that the lighting was following the replay door even if the actual opening in the photograph was different. Kept the pose sampler separate and passed the photographed door to the material and ground receiver. The scan in watch mode now also uses the selected departure level when following the pre-existing alternate replay. No changes to the path, walk, reach, feet or hip code. Tested the five openings 0, .15, .375, .62, 1 at fixed poses at 26 and 29 s and eight moving-car times on both 10F and 3F. With B frozen at 26 s the same sleeve used to stay RGB 181/178/175 for all five. It now reads 174/166/157, 175/168/159, 180/173/167, 181/177/174, 181/178/175. The two departures match. Every production series in this entry ran cleanly.
+
+### 02:44 · Local contact and the edges of the frame
+
+Added six angles per person in 0237_person_near, including the call and the tight turn. With the supplied motion a toe can extend past the side wall around 27.6 s, and the hand can cross the pane during the later reach. The pane clips the outside geometry, though a free camera close to the carpet can see where the toe meets the skirting. Kept all joints where they were. 0239_person_touch darkens the figure close to the panel or jamb and places the shadow of the chest and the reaching palm on the hall stone. The difference between the paired outside photographs is confined to the hand, shoe or wall receiving it. Separately toggling only the stone shadow at 7.65, 7.9 and 8.1 s produced zero changed pixels because the plate itself fills the frame. At 8.6 s the difference averaged 4.0/3.4 Y′ on A/B as the stone came back into view. Checked the 51 default images again and ran npm test successfully.
+
+0240_person_bounds bounds the 51 influencing bones at load, then combines their spheres once per completed pose. This lets Three's existing per-camera frustum check skip the scan, with no change to the mirror algorithm. Before adopting this I checked coverage over all vertices on 3,001 replay poses per model. No uncovered vertices. The 34 matching photographs were pixel identical to the prior build. The additional wide series 0243_person_wide covers the full horizontal view of the corner and deeper bounces.
+
+Checked 844 pairs of WebGL readbacks with the cull on and off. High included 159 times per model in both portrait and 1920 × 1080, including the entry and turn at 24 samples per second. The other two quality settings each had 52 times per model. At High wide the cull skipped 174/185 draws on A/B, including all 119 floor draws in this first-person test. The watch photographs still have the floor reflection. One A frame at 25.292 s differed at 114 pixels in a 25 × 8 area. In 72 rechecks I reproduced the same variation once with culling switched off in both draws, peak channel delta 4/255. No visible lost edges. Proceeding with the conservative bound.
+
+### 02:54 · Separating lamp, glass and camera
+
+Rendered the same three mirror times with the individual terms isolated in the running page. In the 26.5 s close-up on B, shutting off all direct light lowered the chin from 102 to just 95, whereas removing only the cabin fill gave 58. The room's indirect light was too even. In 0245_person_bounce I used a steeper gradient from the bright reflected ceiling to the darker carpet. B's chin went to 84 and neck to 66, A's neck to 72, against 73 and 66 in the plate. The two light fabrics now read 168/151 versus 155, with the panel at 167 versus 166. This kept the rear mirror within two levels of the previous readings. A black diagnostic on the figure in the side glass still gives 39 Y′ through the camera, so the very dark clothing on the plate cannot be matched by lowering the diffuse colour alone. I left the room and silvering as photographed.
+
+In 0246_person_grain the figures borrow the room's mipmapped noise table for millimetre-scale variation fixed to the fabric and across the hair. In the B head close-up I measured RMS difference from a 2.5 px Gaussian on a plain patch of the blouse. It rose from 0.4 to 2.0 Y′ and mean brightness stayed within 0.1. All new sets including 0248_person_echo were rebuilt or photographed in the production page and returned clean console logs.
+
+Isolated successive bounces in a closed-car side shot. Sent two neutral linear levels (0.045 and 0.38) through the existing material and glass, with phone effects disabled only for this measurement. In the solid part of each projected silhouette, recovered RGB contrast divided by the input contrast was 0.884/0.914/0.910, 0.727/0.799/0.784, 0.603/0.701/0.675, 0.490/0.614/0.584 and 0.407/0.531/0.499 for bounces one to five on both figures. Also confirmed each bounce on the normal material by omitting one draw depth at a time. The joint folds and clips the silhouettes. No overlay or special tint needed.
+
+Measured the horizontal 10 to 90 percent rise at the sleeve edge in paired 720 × 1280 renders. At 25.5/26/26.5 s the medians were 1.55/1.56/1.95 px before the phone and 9.79/13.79/16.55 after it on A. B measured 1.49/1.65/1.80 before and 9.26/14.04/17.02 after. Isolating only the final camera grain, the standard deviation in light cloth at 26.5 s was 0.33/0.37 versus 0.32 Y′ on the adjacent panel. In the darker ground lobby it was 1.84/1.54 on a sleeve and 1.23 on the bright wall. The whole image already goes through the same camera.
+
+0251_person_night and 0253_person_wash use an external photographic eye on nine fixed debug stances, including points beyond the end of the replay. Under the warm arcade lamps the ground was golden and A's sweatshirt still bluish. In 0253_person_canopy I added directional fill from behind the glass and a diffuse return from the warm and cool pools sampled on the granite. A shoe over the warm pool went from RGB 129/125/122 to 139/133/128. The same patch inside stayed 152/156/165. B's upper sleeve beside the post is 133/127/125 compared with 140/138/145 inside. Full 34-shot and nine-stance sets checked.
+
+### 03:00 · Full-speed check and regression coverage
+
+The 0253 production build at 1920 × 1080 High gave 60.01 / 60.01 / 60.02 fps for default / A / B. The p95 frame intervals were 17.9 / 17.9 / 17.8 ms, submission 2.9 / 2.9 / 3.5 ms. All three runs recorded 3,001 frames and zero over 20 ms. Logs are out/perf-person-canopy-*. The lower tiers are running next.
+
+Added tests/scan-rendering.mjs to npm test. Synthetic fields check the colour edge of the reduced guide, inward-facing occlusion and continuity of the projected light at both thresholds. When the local GLBs are present the tests load the geometry and clips without decoding textures, check both sides of each actual shoe against all vertices, then translate the posed surface and check its clearance. Every vertex must fit inside the animated sphere at eight keys per clip. Both scans and the full existing suite passed. Compared src/visitor/scan.js with the saved starting source. Only the loader and render hooks, material setup, visibility and post-pose sampling differ.
+
+On another side-by-side inspection the pale fabric in the rear mirror reads 174/168 against wall 184 at 25.5 s, compared with 187 against 188 in the plate. Both brows are 157 versus 173. The collar and shoulder should catch a little more light as the figure passes below the return. I am testing a broader secondary source, including the intervening views, without changing the room or the turn.
+
+### 03:07 · Light on entry and contact in motion
+
+Compared four light balances at eight points from 25.2 to 26.5 s on both actors. I kept the smallest increase that brought the pale cloth close to the wall, with white-to-cool spill at the open 10F header and softer neutral fill from the jambs. In 0301_person_spill the brows are now 171/170 Y′ against 173 at 25.5 s, necks 107/99 against 104 and white cloth 186/179 against 187. The adjacent wall stayed 184. At 26.5 s this moved B's collar fabric to 153 and neck to 67 against 155 and 66, A's to 170 and 74. The two outfits and shade from glasses differ, so I did not force a colour match between them.
+
+In the 47 s free view B's left hand passes through the trousers. 0303_person_palm uses the distance from the fingers to the thigh segment, and from the trouser leg to the wrist and middle finger, for extra light loss over the last few centimetres. In the close inspection a bright sliver fell from 64 to 35 Y′ and the free palm held at 90. The entire 26.5 s B frame was identical. The mesh still intersects the cloth, most visible in a close external view. No change to the motion or depth ordering.
+
+At the same instant the raised sole is 88–105 mm above the tile. Tested three clearance curves and a lower camera. Kept fast falloff on the dark contact line and narrowed the broad part slightly as it lifts. In 0305_person_step a patch under the airborne shoe dropped from 111.0 to 106.6, maximum channel change 7. Planted close-ups varied by at most 1. Checked all 34 production pictures at every step and on Low and Medium (0305_person_low, 0306_person_medium). The sampled brow, shirt, neck, trousers and wall at 25.5 and 26.5 s are within one level across all three tiers.
+
+At 1080p the earlier Low runs gave 60.02/60.01 fps for A/B. Medium gave 59.79/60.00. A had a single 204.9 ms interval at 46.85 s with 0.8 ms submission, no similar stall on B. A repeat after the doorway adjustment gave 60.01 and no frames over 20 ms. Kept both reports.
+
+### 03:16 · Directional shadows, repeatability and the entire approach
+
+Found that the fold term gave the underside of A's glasses the same occlusion from a lamp behind the head as from a lamp directly overhead. In 0311_person_folds each facing pair of small discs also accumulates a vector towards its occluder, weighted by the same solid angle. Rotate this with the skin and test against each emitter. Compared two ways of weighting the vector and several strengths. The strongest made triangle edges under the hair visible. The middle setting gives better separation under the frames and collar. The 99th percentile change in the A head crop is 16.7 Y′ but the mean is only 1.64. On B these are 12.7 and 1.31. Changes to the large shirt patches in the two main mirrors are within one level. Checked the full set alongside the prior build and plate. Added a regression check that the facing folds block opposite light directions. npm test passed.
+
+The new tools/person-tones.ps1 reads the actual PNGs using System.Drawing. Run with -Tag 0150_person_before -DetailTag 0152_person_before for the initial set, or just -Tag followed by a complete later set. It prints unrounded-patch RGB means rounded for display and Y′ = 0.213 R′ + 0.715 G′ + 0.072 B′ to one decimal, all on the 0–255 display scale. Patches are fixed for each model across builds.
+
+Checked both paused times at 25.5 and 26.5 s on fresh dev and dist pages for A and B. One successful GLB transfer per page. The still visible as soon as the model was ready matched a repeated seek and the saved photograph byte for byte. Also exercised loss and restoration of the WebGL context and 2 → 0 → 1 → 2 quality switches on both figures at 26.5 s and in the 16 s external foot view. The four high-quality PNGs matched after each test.
+
+Evaluated the same light shader on a neutral 44% diffuse test surface at all 3,001 replay positions per model. Six fixed directions at chest height and two upward-facing samples at ankle and head height separate light changes from normal, texture and camera motion. Largest single-step change in encoded Y′ before film was 3.78/3.74 on the upward head samples at 25.417 s. The forward chest samples changed by 1.77/1.75. The rise is continuous across the doorway, with the peak step where the supplied motion speeds up. The largest change anywhere along the closed ride was 0.38 and at the street crossing 0.77.
+
+On High in portrait (720 × 1280) all three 50 s runs logged 60.01 fps, p95 interval 17.8 ms, zero frames over 20 ms. Archived out/perf-person-portrait-*. Reran GPU queries against the unchanged initial bundle with just a base href for relative assets, as in the earlier playback baseline. Seven valid samples at each of 12 poses. Largest median times 3.14/3.41/3.23 ms for default/A/B, out/gpu-person-archive-*.
+
+### 03:24 · Looking outside the usual six times and correcting the baseline
+
+The 0317_person_explore photographs show eight additional first-person views on both rigs. Checked the closed door, the 35.5% gap, either side of the car, the corner joint, the rear mirror and the approaches from 10 and 1. In the closed view the figure disappears. The narrow opening crops it as it should. In a separate timer-query pass, eight measurements per actor and camera for all eleven external views by quality level, the largest median at High 1920 × 1080 was 5.61/5.72 ms in the wide inside view. Medium peaked at 2.57/2.47 ms, Low at 1.41/1.41 ms (1344 × 756 render target in a 1080p viewport). See out/gpu-person-watch-q*. These are GPU queries, distinct from frame intervals.
+
+Added out/timeline/person.html using the visual language and controls of the project's existing scooter viewer. It switches between the two visitors, pairs the same 17 views, and supports a slider, keys and direct links. Only the reconstruction PNGs appear here. It currently points to the latest complete set. All 68 files loaded and all four modes fit on desktop, portrait mobile and a short landscape phone. Moved the handle up on the foot close-up after it obscured the important edge.
+
+Took 201 paired readbacks per figure at quarter-second intervals, omitting just the skinned mesh from the comparison draw. With a 3 Y′ difference cutoff, it is visible at 0, .25 and .5 s in the glass and 23.25–26.75 s in the car. 0322_person_early adds the early glints, the opening and four in-between views. The original GLTFLoader reported its intermittent failed request on 0321_person_earlybefore A, so I repeated the pair in 0322_person_archive. Both repeats and the current production shots were clean.
+
+Important baseline correction. The starting production HTML was timestamped 00:07:48. The supplied scan source was newer at 01:27:59. In the extra photographs at 25 s the archived build placed the subject slightly differently. It also lacks the later gait diagnostic. The original 0150 and 0152 photographs were taken from the correct development source. For a matched timing comparison I built a separate page in .work with the untouched 01:27 scan.js from the initial backup, the current room and no scan-specific shadow hooks enabled by that old file. All 34 rendered PNGs match the original 0150 and 0152 photographs byte for byte. The earlier archived-production timings remain on disk for transparency. Prefer the matched source runs below.
+
+### 03:29 · Matched replay, including every joint
+
+Used the separate source build for 0326_person_prior and repeated the 12 early and intermediate poses from 0322_person_early. In the opening glass the dark silhouette sits behind the reflection of the office, and the 23.5–25 s views now line up. A's hoodie stays distinguishable from the shirt when the two mirror images come together. In the original the cheek and white fabric both had a constant warm fill. The changed head angle now changes their brightness under the header. Kept the treatment.
+
+Compared the current build directly with the preserved motion source at 60 Hz for the entire replay. On each of the 3,001 samples per person the browser checked finiteness and recorded a checksum over the 64-bit elements of all 78 bone world matrices, plus the XYZ values of the root and reaching hand. Zero differences on A or B, including the turn, press, ride and exit. No changes under people/.
+
+Source baseline at High 1920 × 1080, full 50 s with no time scaling, on RX 9070 XT using ANGLE Direct3D11. out/perf-person-source-{none,a,b}-1920x1080.json and out/gpu-person-source-{none,a,b}.json. These are the matched before readings for the final comparison.
+
+| Starting source | fps | p95 interval (ms) | p95 submit (ms) | over 20 ms | max of 12 median GPU times (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No person option | 60.02 | 17.9 | 2.3 | 0 | 3.42 |
+| A | 60.01 | 17.8 | 2.8 | 0 | 3.22 |
+| B | 60.01 | 17.9 | 2.9 | 0 | 3.30 |
+
+The comparison page now includes nine extra matched views per model covering glass, approach, sill and turn. All 104 PNGs decoded with matched dimensions in desktop and two mobile layouts. tools/person-views.mjs --extended combines those with the original 17 per actor. A trial of the combined run in the production page reproduced all 52 recent pictures byte for byte.
+
+### 03:33 · Starting the actual Replay
+
+Ran the launch and session checks with WebGL restoration, once as supplied and again on the two scan URLs with a wait for the model. All passed. Also enabled --person on tools/playback.mjs, which presses Replay on the intro with sound, HUD and real-time movement. The initial runs completed in 50 seconds, A 59.94 and B 59.96 fps. Both had one long refresh interval even though callback gaps never exceeded 19.8 ms. A repeat with the timing of the interval recorded found it at 0.033 s, immediately after pressing Replay. The GLB arrives after the initial preparation of the room. The model material and the table based on its measured stride were still cold. In 0333_person_prime the title page exercises the opening glass view on model arrival, via the same preparation path, then restores the title before presentation. No new step for an ordinary page or for a loaded frozen photograph. Rechecking the real title-to-ride transition in the final verification pass.
+
+### 03:35 · Final production photographs
+
+Ran npm run build at 03:34:07. dist/index.html is 1,536,980 bytes. The import map and development module tag are intact. npm test passed, including both real rig checks. The four production host requests for 0334_person_after returned no page errors or failed requests. Inspected the full series against the earlier pictures and the reference lighting. All 52 final PNGs are byte-identical to their individual reviewed counterparts. out/timeline/person.html now uses the final files in all 26 pairs on each visitor.
+
+Display luma Y′, measured on the same patches as before. Clothing and pose differ from the source. The last column is a lighting comparison, not a colour target for a specific outfit.
+
+| View and sample | A before → after | B before → after | Plate |
+| --- | ---: | ---: | ---: |
+| 25.5 s brow | 148.3 → 168.4 | 157.8 → 168.8 | 173 |
+| 25.5 s cheek | 137.1 → 132.6 | 148.0 → 152.7 | 138 |
+| 25.5 s neck | 143.2 → 107.2 | 138.4 → 99.0 | 104 |
+| 25.5 s light shirt | 199.3 → 185.2 | 190.8 → 179.4 | 187 |
+| 25.5 s adjacent wall | 184.5 → 184.5 | 184.5 → 184.5 | 188 |
+| 25.5 s carpet | 59.2 → 59.2 | 59.2 → 59.2 | 64 |
+| 26.5 s neck | 154.7 → 74.0 | 149.9 → 67.1 | 66 |
+| 26.5 s light shirt | 227.4 → 169.5 | 229.3 → 152.5 | 155 |
+| 26.5 s trousers | 48.1 → 41.6 | 53.4 → 43.5 | 18 |
+| 26.5 s wall | 167.1 → 167.1 | 167.1 → 167.1 | 166 |
+| 26.5 s floor | 169.6 → 169.4 | 169.6 → 169.4 | 172 |
+| Heel on marble, 16 s | 209.0 → 132.0 | 197.5 → 127.4 | — |
+| Toe on marble, 16 s | 204.4 → 137.3 | 192.7 → 126.0 | — |
+| Surrounding marble, 16 s | 189.8 → 160.9 | 189.8 → 160.9 | — |
+
+The final 26.5 s shirt patches are RGB 173/170/160 and 160/152/139 against 160/155/147. The necks are 86/72/62 and 80/64/54 against 84/62/53. Dark clothing retains the veil in the existing silvering. The near collar now looks warm, with a distinct shadow under the jaw. In the outside pictures B's chest patch is 189/188/193 in the office, 130/129/137 downstairs and 99/97/103 near the street. On the two ground-level views the wall stays at 146 and 132 Y′, and the tile and paving under the walker go from 140 to 125 and 108 to 102.
+
+### 03:38 · Final frame times and default ride
+
+I ran the same real-time tools/profile.mjs and tools/gpu.mjs probes on the 03:34 production build. High at 1920 × 1080 on the RX 9070 XT. Each playback measured 3,001 frames. Each timer run measured seven draws of the scene at each of 12 times after a warm-up sweep. Logs are in out/perf-person-after-{none,a,b}-1920x1080.json and out/gpu-person-after-{none,a,b}.json. Compare the matched source values at 03:29.
+
+| Production | fps | p95 interval (ms) | p95 submit (ms) | over 20 ms | max of 12 median GPU times (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No person option | 60.01 | 17.8 | 2.3 | 0 | 3.13 at 29 s |
+| A | 60.02 | 17.8 | 2.8 | 0 | 3.17 at 29 s |
+| B | 60.02 | 17.9 | 2.8 | 0 | 3.23 at 26 s |
+
+The longest interval on all three runs was 19.0 ms. Hall, boarding, car and street averaged 60.04 / 60.00 / 60.01 / 60.00 fps for A and 60.05 / 60.00 / 60.00 / 60.00 for B. At the 26.5 s fold the median GPU time changed from 1.71 to 2.27 ms for A, 1.86 to 2.15 ms for B. The variation in the other views is large enough that I would not claim a speedup from culling.
+
+Compared 17 no-option shots at each of High, Medium and Low to the initial set. All 51 PNGs match byte for byte, including the entrance and street. The six 0337_person_after_none pictures in the timeline also match 0150. A CSP run denying all subresource access verified replay, sound and an Explore call in the default build with zero resource requests (out/person-offline-final.json). The optional visitor still needs the matching local GLB over HTTP. The viewer decoded all 104 images at 1366 × 768, 375 × 710 and 554 × 320. Checked frame selection and every comparison mode in all three layouts. README now includes the matched pair, lighting, caveats, measurements and reproduction commands.
+
+### 03:40 · Playback with audio and the comparison at phone size
+
+Ran tools/playback.mjs at 1920 × 1080 on the final production page. This starts on the actual title after the optional model is ready, clicks Replay, checks sound, counts each browser refresh and waits for the end. The default, A and B all measured 60.00 fps for 3,001 intervals with zero refreshes longer than 20 ms. Longest refresh 16.8 ms, longest interval between post-submit callbacks 19.4 ms in all three. The extra refresh at the start is gone in these runs. Audio was playing throughout and paused at 50 s. Logs in out/playback-person-final-{none,a,b}-1920x1080.json.
+
+Put the 0334 pictures back beside the lighting plates and looked at the full replay, the folded reflection, the collar and the sole crops. The clearest change in the rear view is the relative brightness of the brow and the underside of the jaw. At the side mirror the collar reads as cloth and now falls into shadow. The hand in B's reflection went from 214 to 140 Y′ next to a 146 reference patch. The existing dark floor of the mirror response still shows up in the trouser samples. I left that response common to everything in the mirror. The floor views now have a dark edge under the loaded shoe and a much softer shadow beneath the raised one. In the widest view the shoes are still a little soft. Checked the README image and report links against the filesystem.
+
+### 03:44 · Landscape and the two lower settings
+
+0341_person_landscape revisits the five wide shots from 0243 at full 1920 × 1080. The full width shows the second and third images of the shoulders. The repeats become greener, fainter and softer as they recede. The shoulder stops at the metal joint and passes behind the handrail. In the portrait series, a full pixel comparison of 0150 and 0334 shows that on both visitors the largest change in any channel at 27 s is 1/255. Both button views at 28 and 29 s are identical.
+
+Full-speed 50 s production replays in a 1920 × 1080 window with the normal resolution scaling at each quality. Each run produced 3,001 intervals, zero over 20 ms and clean host logs. Results are in out/perf-person-final-{low,medium}-{a,b}-1920x1080.json.
+
+| Quality | A fps | B fps | p95 interval A / B (ms) | p95 submission A / B (ms) | maximum interval A / B (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Low | 60.02 | 60.02 | 17.7 / 17.8 | 2.1 / 1.8 | 19.0 / 19.0 |
+| Medium | 60.00 | 60.01 | 17.8 / 17.8 | 2.5 / 2.4 | 19.3 / 18.8 |
+
+Compared the renderer resources at the end of the original and production High runs. With either model, geometries went from 262 to 263 with the new ground receiver. Texture count held at 58. With no person option both counts stayed at 264 and 54. No extra planar reflection target.
+
+### 03:47 · Two launch routes and the night entrance
+
+I repeated the complete motion comparison in the final build through two entry points. First, matched direct replay against direct replay. Zero changed records on either rig. As a cross-check I started from the title and compared to the direct replay. This changed many of the double-precision matrix checksums, even though the greatest change at the reaching hand was below 0.00004 mm. I then repeated the title start with the original source. Comparing title to title I found zero changes for either person. Each matched test covers 3,001 samples, 78 joint matrices per sample, the root and the hand. The small dependence on initial conditions is already there in the source. Kept the motion code untouched. The final npm test rerun passed at 03:44:56.
+
+Rephotographed all 34 standard views on each lower tier and compared them with 0334 and the six lighting plates. Fewer deep reflected images on Low, but the foreground subject retains the shadows at the neck and feet. In the side mirror at 26.5 s the rounded High / Medium / Low shirt levels were 170 / 170 / 171 on A and 152 / 152 / 152 on B. The adjoining wall was 167 throughout. High pictures of the side mirror and shoes for both visitors matched byte for byte after changing quality twice and returning to High, and again after deliberate WebGL context loss and restoration.
+
+0345_person_contact revisits the turn, push, corner, doorway and call from outside. At the turn the toe can still meet the skirting. In 0346_person_evening I walked the diagnostic eye through the entrance and onto the pavement again. B's shirt at the same chest patch changes from RGB 164/165/174 under the entrance lights to 129/128/132 outside the glass, then 154/146/141 in the amber pool beside the post. The nine samples per visitor include stances beyond the end of the normal replay. The wet stone still shows the bright ceiling through the soft shadow.
+
+### 03:48 · Final checks and handoff
+
+Expanded the 12-pose timing comparison to all 52 default times in tools/gpu.mjs, High at 1920 × 1080. Seven measurements after warm-up at each camera position. All 364 queries were valid on each run. The highest medians were [3.97 ms without the option](out/gpu-person-sweep-none.json) at 25 s, [4.23 ms for A](out/gpu-person-sweep-a.json) at 25 s, and [4.26 ms for B](out/gpu-person-sweep-b.json) at 26 s. These are individual GPU measurements. The frame intervals including the rest of the application are recorded at 03:38 and 03:44.
+
+Reran the launch and session checks with restoration on the default build and on both model URLs. All passed. Cold-loaded both models at 25.5 and 26.5 s, separately from source and dist. All eight requests logged one successful model download each and a clean console. The first image when __personReady changed to true matched a second seek and the saved final PNG in every case. The final bundle still has the same byte count and hash as the one used for the photographs and timings.
+
+[Compare both visitors](out/timeline/person.html) using the same angles throughout. [A on the marble](out/timeline/person.html#a-soles) and [B in the side mirror](out/timeline/person.html#b-f054) show the most visible differences. The shadow receiver and the existing reflections let a planted foot interrupt the light without erasing the marble. The underlying motion still permits the hand and trousers to intersect and a shoe to meet the wall. A's eye detail in the close view remains soft, and the mirror lifts dark clothes above the very darkest values in the reference. The optional models and all scripts in people/ are untouched.

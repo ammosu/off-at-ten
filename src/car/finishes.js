@@ -139,6 +139,8 @@ const laminate = `
 uniform float opening;
 uniform float lobbyLight;
 uniform vec3 visitor;
+uniform vec3 occupant;
+uniform vec3 torso;
 uniform float gap;
 uniform float compression;
 void main() {
@@ -308,7 +310,7 @@ void main() {
     // when rendering a virtual camera several reflections away.
     float shoulder=smoothstep(.291,.961,p.y);
     float leg=1.-smoothstep(.083,.283,p.y);
-    float height=clamp(visitor.y-1.25,-.36,.46);
+    float height=clamp(occupant.y-1.25,-.36,.46);
     float standing=.907+.093*smoothstep(-.32,.08,height);
     vec2 wash=field(xy*.0197+.003*large);
     vec2 marbling=field(xy*.081+.0032*wash);
@@ -319,11 +321,11 @@ void main() {
     base-=vec3(.024,.019,.021)*foot*max(.0,.44+wash.y+.33*large.x);
     base-=.034*band((p.y-.059+.003*cloud.y)/.015);
     if (N.z > .9) {
-      float reach=1.-smoothstep(.643,1.719,visitor.z-(${D.rear}));
-      float under=band((p.x-visitor.x)/.597);
+      float reach=1.-smoothstep(.643,1.719,occupant.z-(${D.rear}));
+      float under=band((p.x-occupant.x)/.597);
       float shade=reach*(.789+.211*under)*standing;
       base*=1.-shade*vec3(.208,.24,.256)*(1.-.23*shoulder);
-      float occupied=1.-smoothstep(.946,1.763,visitor.z-(${D.rear}));
+      float occupied=1.-smoothstep(.946,1.763,occupant.z-(${D.rear}));
       base-=occupied*vec3(.006,.022,.034);
       base+=vec3(.016,.017,.023)*band((visitor.z-.408)/.272)*band((p.y-.228)/.24);
       base-=vec3(.003,.015,.022)*leg*occupied;
@@ -356,8 +358,8 @@ void main() {
       base-=.071*vignette(p.xy-vec2(-.177,.178),vec2(.0034,.032));
       base-=.052*vignette(p.xy-vec2(-.146,.144),vec2(.018,.006));
     } else {
-      float reach=1.-smoothstep(.308,1.144,abs(p.x-visitor.x));
-      float under=band((p.z-visitor.z)/.594);
+      float reach=1.-smoothstep(.308,1.144,abs(p.x-occupant.x));
+      float under=band((p.z-occupant.z)/.594);
       float shade=reach*standing*(.228-.157*shoulder+.172*under);
       base*=1.-shade;
       base+=vec3(.013,.018,.034)+vec3(.023,.037,.017)*shoulder;
@@ -378,6 +380,12 @@ void main() {
       base-=.103*vignette(p.zy-vec2(-1.584,.341),vec2(.0031,.0021));
       base-=vec3(.009,.006,.002)*leg;
       base+=.013*field(xy*.046+cloud*.0016).x;
+    }
+    if (torso.y>0.) {
+      // The nearer the body gets to the lower panel, the more of its
+      // view of the room is blocked. This also follows a free-camera shot.
+      float contact=1.-smoothstep(.19,.66,distance(p.xz,torso.xz));
+      base *= 1.-contact*(.079+.053*shoulder);
     }
     if (N.x<-.9) {
       vec2 u=p.zy-vec2(${access.z},${access.y});
@@ -1503,11 +1511,19 @@ export function carMaterials() {
   const finish = {
     steel:factory(steel,uniforms), satin:factory(satin,uniforms), dark:0x272225,
     return:factory(shoe,uniforms),
-    laminate:factory(laminate,uniforms),
+    laminate:factory(laminate,{...uniforms,
+      occupant:{value:new THREE.Vector3()},torso:{value:new THREE.Vector3()}}),
     carpet:factory(pile,uniforms)
   };
-  finish.update = (lift, skinX, pose) => {
+  finish.update = (lift, skinX, pose, occluder) => {
     uniforms.visitor.value.set(pose?.x??0,(pose?.y??0)-(lift.y??0),pose?.z??1.5);
+    // Only obstruction of the light follows the figure. Retain the
+    // photographed position for the colour, varnish and exposure terms.
+    const {occupant,torso} = finish.laminate.uniforms;
+    const {eye,centre} = occluder ?? {};
+    if (eye) occupant.value.set(eye.x,eye.y-lift.y,eye.z);
+    else occupant.value.copy(uniforms.visitor.value);
+    torso.value.set(centre?.x??0,centre?1:0,centre?.z??0);
     uniforms.opening.value = skinX;
     uniforms.gap.value = lift.door;
     uniforms.compression.value = THREE.MathUtils.smoothstep(Math.abs(lift.velocity||0),.08,.722);

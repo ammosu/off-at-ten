@@ -3,6 +3,25 @@ import { D } from '../dimensions.js';
 import { NIGHT } from '../night/plan.js';
 import { J } from './pattern.js';
 
+// Shared receiver mask for the articulated and scanned shoes.
+export const floorSupport = `
+      // The rear wall, entrance, threshold gap and out-of-service shaft
+      // interrupt the ground plane. Neither sill bridges the shaft gap.
+      bool solid(vec2 p) {
+        if(p.y<0.) {
+          bool deck=support.x>.5&&abs(p.x)<${D.carW/2}&&p.y>${D.rear}&&p.y<=${D.front};
+          bool stair=support.y>.5&&p.x>${D.officeX}&&p.x<${D.stairX}&&p.y>-2.9;
+          bool sill=abs(p.x)<${D.doorW/2}&&(p.y>${D.landingSill}||
+            (support.x>.5&&p.y>${D.front}&&p.y<${D.carSill}));
+          bool parked=abs(p.x+${D.spacing.toFixed(3)})<${D.doorW/2}&&p.y>${D.landingSill};
+          return deck || (support.z>.5&&(stair||sill||parked));
+        }
+        if(support.z<.5)return false;
+        if(support.y>.5)return p.x>${D.officeX}&&p.x<${D.hallRight}&&p.y<${D.hallBack};
+        return p.y>${NIGHT.glass}||(p.x>${NIGHT.minX}&&p.x<${NIGHT.maxX});
+      }
+`;
+
 // Two sole-aligned quads in a single reflection-only draw. Projecting the
 // tilted outsole lets the shadow open up under the heel before the toe.
 export function footContact(body, bones) {
@@ -36,21 +55,7 @@ export function footContact(body, bones) {
       uniform vec3 support;
       varying vec2 room, local;
       varying float gap;
-      // The rear wall, entrance, threshold gap and out-of-service shaft
-      // interrupt the ground plane. Neither sill bridges the shaft gap.
-      bool solid(vec2 p) {
-        if(p.y<0.) {
-          bool deck=support.x>.5&&abs(p.x)<${D.carW/2}&&p.y>${D.rear}&&p.y<=${D.front};
-          bool stair=support.y>.5&&p.x>${D.officeX}&&p.x<${D.stairX}&&p.y>-2.9;
-          bool sill=abs(p.x)<${D.doorW/2}&&(p.y>${D.landingSill}||
-            (support.x>.5&&p.y>${D.front}&&p.y<${D.carSill}));
-          bool parked=abs(p.x+${D.spacing.toFixed(3)})<${D.doorW/2}&&p.y>${D.landingSill};
-          return deck || (support.z>.5&&(stair||sill||parked));
-        }
-        if(support.z<.5)return false;
-        if(support.y>.5)return p.x>${D.officeX}&&p.x<${D.hallRight}&&p.y<${D.hallBack};
-        return p.y>${NIGHT.glass}||(p.x>${NIGHT.minX}&&p.x<${NIGHT.maxX});
-      }
+      ${floorSupport}
       void main() {
         if(!solid(room))discard;
         vec2 d=abs(local)-vec2(.016,.083);
