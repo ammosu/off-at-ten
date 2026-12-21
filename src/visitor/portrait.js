@@ -146,7 +146,7 @@ export const phoneCase={
 };
 
 // Compress the soft tissue against the nearest face or rounded corner of
-// the rigid case. The pads, thumb and little finger all take some weight.
+// the rigid case. All four finger pads and the thumb take some weight.
 function supportPhone(p) {
   const {width,height,radius,back,screen}=phoneCase;
   const x=Math.max(0,Math.abs(p.x)-width*.5+radius);
@@ -207,7 +207,8 @@ function handset(m) {
 const gripPoints = [
   [-28, 11, 15,  5, 9.43, 3.95, .16],
   [-35, -9,  9,-15, 9.96, 1.08, .02],
-  [-23,-29, 16,-35, 9.02,-.83,-.14]
+  [-23,-29, 16,-35, 9.02,-.83,-.14],
+  [ -9,-48, 21,-53, 7.95,-1.9,-.24]
 ];
 export const phoneShade=gripPoints.map(([x,y,u,v,r,rise])=>
   'segment(p,vec2('+(x+6)+'.,'+(y+.68*rise).toFixed(2)+'),vec2('+u+'.,'+v+'.))-'+(.92*r).toFixed(2)
@@ -224,7 +225,7 @@ function grip(m) {
     [.047,-.004,-.006,.007,.009],[.046,-.003,-.008,0,0]
   ],m.fine?21:9,m.fine?3:1,(p,s,u,w)=>{
     // The soft palm rests against the edge of the case. Narrow ridges
-    // extend back from the three visible knuckles towards the wrist.
+    // extend back from the visible knuckles towards the wrist.
     p.x+=Math.max(0,.039-p.x)*fade(.019,.003,p.z)*fade(-.091,-.07,p.y);
     const t=fade(.043,.106,p.x);
     const fan=(p.y+.011+t*.091)/(1.-.44*t);
@@ -248,6 +249,8 @@ function grip(m) {
   for (const [tip,y,knuckle,h,r,rise,roll] of gripPoints) {
     const bend=y+rise, mid=(h+bend)*.5;
     const high=1.9*roll;
+    // A thinner finger has to lie closer to touch the case.
+    const seat=Math.max(0,9.02-r)*1.15;
     const rows=[
       [65,h-27,13,1.01],[62,h-18,5,1.16],[57,h-13,-5,1.17],
       [49,h-9,-12,1.12],[40,h-6.6,-15.1,1.01],[30,h-4.4,-17.7,.954],
@@ -259,7 +262,7 @@ function grip(m) {
       [tip+6,y+.405*rise,-12.91,.845],[tip+4,y+.28*rise,-12.51,.794],
       [tip+2,y+.137*rise,-12.44,.621],[tip+.6,y+.04*rise,-12.4,.368],[tip,y,-12.38,0]
     ];
-    m.sweep(rows.map(([x,y,z,w])=>[x*.001,y*.001,z*.001,r*w*.001,r*w*.000943]),
+    m.sweep(rows.map(([x,y,z,w])=>[x*.001,y*.001,(z+seat)*.001,r*w*.001,r*w*.000943]),
       m.fine?16:7,m.fine?2:1, (p,s,u,w,rx)=>{
         const d=p.x*1000-tip, lateral=u*rx*1000;
         const nail=fade(0,4,d)*fade(13.5,10,d)*fade(-.15,-.79,w);
@@ -272,14 +275,6 @@ function grip(m) {
         return [supportPhone(p),along,lateral*9.42/r+roll*w*9.42,-w-roll*u,digit];
       },V(0,1,0),.93);
   }
-  // The little finger props up the bottom edge, with the last joint
-  // curling under the handset toward the glass.
-  const little=[[.074,-.08,.021,.013],[.066,-.074,.009,.012],[.057,-.068,-.001,.0108],
-    [.047,-.068,-.008,.009],[.037,-.072,-.012,.0083],[.029,-.079,-.013,.0078],
-    [.023,-.083,-.009,.0076],[.019,-.084,-.006,.0073],[.014,-.0845,-.002,.007],
-    [.009,-.084,.002,.0066],[.006,-.084,.004,.0044],[.004,-.083,.005,0]];
-  m.sweep(little.map(([x,y,z,r])=>[x,y,z,r,r]),m.fine?12:6,m.fine?2:1,
-    (p,s,u,w,r)=>[supportPhone(p),1180*(p.x-.004),u*r*1000,-w,digit],V(0,.47,-.88),.91);
 }
 
 function relaxed(m) {

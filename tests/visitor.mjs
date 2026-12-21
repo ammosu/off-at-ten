@@ -30,7 +30,7 @@ function assertGrip(mesh) {
     assert.ok(gap>-.00001,'finger inside handset');
     if(z<0)assert.ok(Math.hypot(x-cameraLens[0],y-cameraLens[1])>lensRadius+.001,'lens obstructed');
     if(field.getX(i)>19.5 || gap>.00015)continue;
-    contacts.add(y<-.067?'little':z>0?'thumb':y>.002?'index':y>-.021?'middle':'ring');
+    contacts.add(z>0?'thumb':y<-.0405?'little':y>.002?'index':y>-.021?'middle':'ring');
   }
   assert.equal(contacts.size,5,'all five fingers should be in contact');
   assert.deepEqual(lenses,new Set([-1,1]),'the lens crowns must coincide with both entrance pupils');

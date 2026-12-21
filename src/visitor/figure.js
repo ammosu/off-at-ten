@@ -6,6 +6,7 @@ import { wardrobe } from './wardrobe.js';
 import { portrait, phoneShade, cameraLens, wristSocket } from './portrait.js';
 import { foot, gait, stance } from './stride.js';
 import { footContact } from './contact.js';
+import { shoulderLag, glance, hangingArm } from './ease.js';
 
 const vertexShader = `
   uniform mat4 pose[${J.count}];
@@ -106,13 +107,13 @@ const fragmentShader = `
     vec2 v=b-a;
     return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));
   }
-  vec3 pads(vec2 p) {
-    return vec3(${phoneShade});
+  vec4 pads(vec2 p) {
+    return vec4(${phoneShade});
   }
   float shadow(vec2 p) {
-    vec3 d=pads(p);
+    vec4 d=pads(p);
     float side=segment(p,vec2(39.,5.),vec2(39.,-69.));
-    float gap=max(0.,min(side-3.,min(d.x,min(d.y,d.z))));
+    float gap=max(0.,min(side-3.,min(min(d.x,d.y),min(d.z,d.w))));
     return 1.-.322*exp(-gap*.64)-.263*exp(-gap*.101);
   }
   // Each tendon is a shallow ridge. Its shadow is offset towards the
@@ -212,8 +213,8 @@ const fragmentShader = `
       // rings at the roots. The inside of the grip is shaded by the case.
       float contact=1.-smoothstep(.005,.024,abs(rest.z));
       vec2 hand=rest.xy*1000.;
-      vec3 padsAt=pads(hand);
-      float gap=max(0.,min(max(padsAt.x,padsAt.y),max(padsAt.y,padsAt.z)));
+      vec4 padsAt=pads(hand);
+      float gap=max(0.,min(max(padsAt.x,padsAt.y),min(max(padsAt.y,padsAt.z),max(padsAt.z,padsAt.w))));
       float inter=exp(-gap*.36)*(1.-smoothstep(-.009,.006,rest.z));
       float ridge=tendon(hand,vec2(50.,-5.),vec2(101.,-94.))
         +tendon(hand,vec2(49.,-25.),vec2(89.,-107.))
@@ -401,14 +402,17 @@ function tuck(root,shoulder,elbow,wrist) {
   }
 }
 
-function arm(bones,side,wrist,root) {
+function shoulderOf(bones,side) {
+  return V(.165*side,1.281,.004).applyMatrix4(bones[J.coat]);
+}
+
+function arm(bones,side,wrist,root,pole) {
   const id=side>0?J.rightArm:J.leftArm;
-  const shoulder=V(.165*side,1.281,.004).applyMatrix4(bones[J.coat]);
+  const shoulder=shoulderOf(bones,side);
   // The shoulder slides forward at the end of a reach. This preserves
   // the lengths of the arm even as the hand withdraws from the switches.
   const span=shoulder.distanceTo(wrist);
   if(span>.559)shoulder.lerp(wrist,(span-.559)/span);
-  const pole=side>0 ? V(.212,-1,-.092) : V(-.164,-.76,.185);
   const elbow=bend(shoulder,wrist,pole,.301,.261);
   if(root.inCar)tuck(root,shoulder,elbow,wrist);
   segment(bones[id],shoulder,elbow,.287);
@@ -454,7 +458,7 @@ export function createFigure(parent) {
   };
   body.visible=false;
   parent.add(body);
-  const walk=gait();
+  const walk=gait(), lagging=shoulderLag();
 
   function update(frame,reach) {
     const {pose,t,q}=frame;
@@ -509,7 +513,7 @@ export function createFigure(parent) {
     const swing = Math.cos(phase*PI*2)*speed*forward;
     const bob = -speed*.016*Math.cos(phase*PI*4-.25)+.002*Math.sin(t*2.61);
     const drop=fade(1.57,1.30,phone.y+.34*crouch);
-    const shift = V(.016*step,.059+bob-.324*crouch-.046*extending-.049*pan,0);
+    const shift = V(.016*step,.059+bob-.324*crouch-.049*pan,0);
     // At full stride bring the pelvis down over the load-bearing foot
     // before solving either knee, avoiding a stretched or hovering foot.
     const hips=bones[J.hips].makeRotationY(-step*.068);
@@ -522,9 +526,12 @@ export function createFigure(parent) {
     support(-1,a);
     support(1,b);
     hips.setPosition(shift);
+    // The shoulders come round after the head, and the chest breathes.
+    const lag=lagging(frame,root), still=1-Math.min(1,speed);
+    const breath=(.004+.004*still)*Math.sin(1.65*t);
     const spine=bones[J.coat].makeRotationFromEuler(new T.Euler(
-      -.036-.076*drop-.089*extending-.104*crouch+.046*look-.042*pan,
-      .073+.057*step-.169*extending,-.023*step+.014));
+      breath-.036-.076*drop-.089*extending-.104*crouch+.046*look-.042*pan,
+      .073+.057*step-.169*extending+lag,-.023*step+.014));
     spine.scale(V(1.026,1.091,1.041));
     spine.setPosition(V(0,.84,0).sub(V(0,.84,0).applyMatrix4(spine)).add(shift));
     // The bag trails the hip by a fraction of a step. Pivot the strap on
@@ -534,11 +541,13 @@ export function createFigure(parent) {
     const pin=V(.127,1.331,-.025);
     bag.setPosition(pin.clone().sub(pin.applyMatrix4(bag))).premultiply(spine);
     const chin=V(0,1.383,-.012).applyMatrix4(spine);
+    const gaze=glance(frame,reach&&{at:local(reach.wrist),amount:reach.amount},chin);
     bones[J.head].makeRotationFromEuler(new T.Euler(
-      -.094-.221*drop+.189*look-.085*pan, -.82*phone.x+.011*step, -.027-.009*step,'YXZ')).setPosition(chin);
+      -.094-.221*drop+.189*look-.085*pan+gaze.pitch, -.82*phone.x+.011*step+gaze.yaw, -.027-.009*step,'YXZ')).setPosition(chin);
     uniforms.lightAxis.value.set(0,0,1).transformDirection(handset);
     const right=V(...wristSocket).applyMatrix4(handset);
-    const left=V(-.235,.797+shift.y,-.041-.112*swing-.092*crouch);
+    const hang=hangingArm(shoulderOf(bones,-1),V(-.087,.833,0).applyMatrix4(hips),motion);
+    const left=hang.wrist, amount=reach?reach.amount:0;
     if(reach) {
       left.lerp(local(reach.wrist),reach.amount);
       // A straight interpolation drives the hand through the bag on
@@ -546,12 +555,23 @@ export function createFigure(parent) {
       const arc=4*reach.amount*(1-reach.amount);
       left.x-=(root.inCar?.101:.057)*arc;
       left.z-=.046*arc;
+      // Keep a little bend on the way: an arm pulled out straight snaps
+      // its elbow across in a single frame.
+      const from=shoulderOf(bones,-1), span=from.distanceTo(left);
+      if(span>.46) {
+        const eased=.46+.085*Math.tanh((span-.46)/.085);
+        left.lerp(from,(1-eased/span)*fade(0,.3,amount)*fade(1,.86,amount));
+      }
     }
     const turn=new T.Euler(.149+.14*swing,-.197+.051*swing,.031,'YXZ');
-    bones[J.leftHand].makeRotationFromEuler(turn).setPosition(left);
+    const wristTurn=hang.turn.slerp(new T.Quaternion().setFromEuler(turn),amount);
+    bones[J.leftHand].makeRotationFromQuaternion(wristTurn).setPosition(left);
     if (reach?.visible) bones[J.leftHand].scale(V(.001,.001,.001));
-    arm(bones,1,right,root);
-    arm(bones,-1,left,root);
+    // The filming elbow stays in by the ribs. The free one bends behind
+    // the line of the arm. Back and down is square to every reach from
+    // the thigh to a button, so the elbow never flips over on the way.
+    arm(bones,1,right,root,V(.25,-1,.1));
+    arm(bones,-1,left,root,hang.pole.lerp(V(-.21,-.71,.67),fade(0,.35,amount)));
     leg(bones,-1,a);
     leg(bones,1,b);
   }
