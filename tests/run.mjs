@@ -3,6 +3,7 @@ import './session.mjs';
 import './survey.mjs';
 import './reflections.mjs';
 import './walk.mjs';
+import './haunt.mjs';
 import './offices.mjs';
 import './garage.mjs';
 import './night.mjs';

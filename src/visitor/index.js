@@ -4,6 +4,26 @@ import { createScan, people } from './scan.js';
 import { replayLift } from '../lift.js';
 import { cameraAt } from '../path.js';
 
+// The other one. The same figure, placed by the Stay Late script and never
+// attached to the camera.
+export function createStranger(parent) {
+  const figure = createFigure(parent, { emptyHanded: true });
+  const [near, far] = figure.body.levels.map(l => l.object);
+  figure.body.name = 'Stranger';
+  figure.body.update = () => { near.visible = true; far.visible = false; };
+  let shown = null;
+  return {
+    update(frame) {
+      shown = frame;
+      if (frame) figure.update(frame, null);
+    },
+    // Some of its appearances exist only in the glass.
+    setReflection(mirror) {
+      figure.body.visible = !!shown && (mirror || !shown.mirrorOnly);
+    }
+  };
+}
+
 export function createVisitor(parent, onReady) {
   const reach = createReach(parent);
   // ?person=a or ?person=b swaps the procedural visitor for a rigged model.

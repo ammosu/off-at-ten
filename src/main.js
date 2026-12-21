@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { D, nearestFloor } from './dimensions.js';
+import { D, floorY, nearestFloor } from './dimensions.js';
 import { cameraAt } from './path.js';
 import { replayLift, Lift } from './lift.js';
 import { createUpper } from './upper.js';
@@ -10,9 +10,10 @@ import { createNight } from './night/index.js';
 import { group } from './parts.js';
 import { optics, reflections } from './reflections.js';
 import { Probe, inspectPasses } from './probe.js';
-import { createVisitor } from './visitor/index.js';
+import { createVisitor, createStranger } from './visitor/index.js';
 import { cameraFilm } from './camera-film.js';
 import { Explorer, inCabin } from './walk.js';
+import { Haunting } from './haunt.js';
 import { controls, selection } from './interaction.js';
 import { Soundscape } from './audio.js';
 import { interfacePanel, settings, calm } from './interface.js';
@@ -53,6 +54,7 @@ canvas.setAttribute('aria-label','Off at Ten · 十樓下班');
 sound.mute(prefs.muted);
 
 let {mode,t,freeze:frozen,quality:q,fill}=initial;
+let haunted=null, stranger=null, veil=null;
 let free=null, viewFloor=10, carState=null, current=null;
 let width,height,player=null,ui=null,activeButton=null;
 let prev=performance.now(), lastTitle=0, contextLost=false;
@@ -97,6 +99,7 @@ function resize() {
 }
 function change(next,hold) {
   input.reset();
+  if(next!=='explore')haunted=null;
   mode=next;
   frozen=hold;
   resize();
@@ -132,9 +135,25 @@ function replay(compare=false) {
   render();
   prev=performance.now();
 }
+// Darkness in the doorway for the mirrors. The direct view is dimmed by the
+// camera film, which cannot see what a mirror is looking at.
+function prepareHaunting() {
+  if(stranger)return;
+  stranger=createStranger(group(scene));
+  veil=new THREE.Mesh(new THREE.PlaneGeometry(D.doorW+.3,D.doorH+.3),
+    new THREE.MeshBasicMaterial({color:0x020304,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  veil.visible=false;
+  scene.add(veil);
+}
+function stayLate(options={}) {
+  prepareHaunting();
+  explore({...options,haunt:true});
+}
 function explore(options={}) {
   activeButton=null;
-  player=new Explorer(options);
+  const {haunt,...start}=options;
+  player=haunt?new Haunting(start):new Explorer(start);
+  haunted=haunt?player:null;
   t=0;
   change('explore',!!options.freeze);
   if(!frozen)startSound();
@@ -182,7 +201,8 @@ function render(warming=false){
   if(contextLost)return;
   phoneScan.value=mode==='replay'&&opticsOn&&!calm?1:0;
   const walking=mode==='explore';
-  const lift=walking?player.lift.snapshot():mode==='replay'?replayLift(t,origin):carState;
+  let lift=walking?player.lift.snapshot():mode==='replay'?replayLift(t,origin):carState;
+  if(haunted)lift={...lift,display:haunted.display(lift.display)};
   const pose=walking?player.pose(lift,calm):mode==='replay'?cameraAt(t,lift):free;
   const f=walking?player.floor:mode==='view'?viewFloor:nearestFloor(pose.y-1.3);
   camera.position.set(pose.x,pose.y,pose.z);
@@ -212,18 +232,30 @@ function render(warming=false){
     if(ground.visible) night.update(t,q,pose);
   }
   renderer.info.reset();
-  visitor.update({t,pose,lift,mode,q});
+  visitor.update({t,pose:haunted?.reflection(pose,lift)??pose,lift,mode,q});
+  const other=haunted?.stranger;
+  if(stranger) {
+    const base=other&&(other.car?lift.y:floorY(other.floor));
+    // Its breathing clock is far slower than yours.
+    stranger.update(other?{t:t*.45,lift,mode:'explore',q,mirrorOnly:other.mirror,gloom:other.gloom,
+      pose:{x:other.x,y:base+D.eye,z:other.z,yaw:other.yaw,pitch:other.pitch,roll:0}}:null);
+    stranger.setReflection(true);
+    veil.position.set(0,lift.y+D.doorH/2,D.landingZ-.03);
+    veil.material.opacity=haunted?.96*haunted.dark:0;
+    veil.visible=!!haunted&&riding;
+  }
   if(cabin.visible) car.update(lift,t,q,walking?activeButton:null,pose,mode==='title'?null:visitor.occluder);
-  visitor.setReflection(mode!=='title');
+  visitor.setReflection(mode!=='title'&&!haunted?.replaced);
   reflect(camera,f,lift,q);
   visitor.setReflection(false);
-  if(opticsOn) film(scene,camera,{q,t,mode,f,lift});
+  if(stranger){stranger.setReflection(false);veil.visible=false}
+  if(opticsOn) film(scene,camera,{q,t,mode,f,lift,haunted});
   else renderer.render(scene,camera);
   if(warming)return;
   renderer.getContext().flush();
   const {calls,triangles}=renderer.info.render;
   const aim=walking?target.pick(player,width,height):null;
-  current={t,mode,floor:f,frozen,q,pose,lift,calls,triangles,width,height,riding,
+  current={t,mode,floor:f,frozen,q,pose,lift,calls,triangles,width,height,riding,haunt:haunted&&{loop:haunted.loop,subtitle:haunted.subtitle,closing:haunted.closing},
     action:aim?.action??null, reachable:!!aim?.reachable, blocked:walking&&player.blocked};
   if(ui){
     const p=input.pointer;
@@ -231,6 +263,8 @@ function render(warming=false){
     ui.update(current,hover);
   }
   sound.update({t,...pose,lift,mode,paused:mode==='title'||frozen||probe.active||document.hidden});
+  sound.haunt(haunted,haunted?.takeCues());
+  if(haunted?.closing?.done&&!frozen)title();
 }
 function loop(now) {
   const dt=clamp((now-prev)/1000,0,.1);
@@ -264,7 +298,7 @@ function quality(n){q=qualityIndex(n,q);redraw()}
 function setFill(v){fill=!!v;redraw()}
 if(!frozen&&mode!=='view'&&warm){resize();prepare()}
 if(hud)ui=interfacePanel(prefs,{
-  canvas,input,title,explore,replay,play,pause,seek,quality,mute,
+  canvas,input,title,explore,stayLate,replay,play,pause,seek,quality,mute,
   state:()=>current,filled:()=>fill,fill:setFill
 });
 window.addEventListener('resize',redraw);
@@ -292,13 +326,13 @@ document.addEventListener('visibilitychange',()=>{
     if(mode==='explore')play();
   }
 });
-if(mode==='explore')explore(initial.explore);
+if(mode==='explore')(initial.haunt?stayLate:explore)(initial.haunt?{freeze:initial.explore.freeze}:initial.explore);
 else if(mode==='view')view(initial.view);
 else if(mode==='title')title();
 else {resize();render();if(!frozen&&hud)startSound()}
 document.getElementById('boot')?.remove();
 window.game={ready:true,debug:{
-  state:()=>current,seek,view,explore,title,replay,advance,
+  state:()=>current,seek,view,explore,stayLate,title,haunting:()=>haunted,replay,advance,
   turn:(yaw,pitch)=>{player?.turn(yaw,pitch); render()},
   targets:()=>mode!=='explore'?[]:target.list(player,width,height).map(({btn,...summary})=>summary),
   press:action=>{

@@ -84,6 +84,8 @@ uniform vec2 pixel;
 uniform vec3 exposure;
 uniform float frame, reduction, outdoor, focus, night, gate, soft, blur, distortion;
 uniform bool fine, poster;
+uniform vec4 haunt;
+uniform vec3 torch;
 const vec3 phoneLuma=vec3(.24,.64,.12);
 float dither(vec2 v) {
   // Interleaved gradient noise. Frame index is a pure function of the
@@ -230,6 +232,7 @@ void main() {
   float vignette=1.-.135*r2*r2*distortion;
   c=max(vec3(.0),c*exposure*attenuation*vignette*rebound);
   vec3 light=glow(uv)*exposure*mix(attenuation,1.,.12+.159*exterior);
+  if(haunt.w>.5)light*=.25+.75*haunt.y*(1.-.6*haunt.x);
   // The phone keeps a black border around the bright switch even
   // as the red and green light inside the key clips.
   float spill=smoothstep(.002,.012,light.r-1.6*light.g)*(1.-smoothstep(.005,.039,light.b));
@@ -237,6 +240,29 @@ void main() {
   // The lens briefly catches a veil of cool light as the hand drops.
   float mist=smoothstep(.005,.053,c.g)*(.35+.65*(1.-smoothstep(.11,.55,c.g)));
   c=mix(c,vec3(.217,.302,.337),veil*.207*mist*(1.-smoothstep(.32,.759,c.r))*(1.-smoothstep(.009,.083,c.r-c.b)));
+  // Stay Late only. haunt = (hall darkness, cabin power, dread, on).
+  if(haunt.w>.5) {
+    vec4 place=worldFromScreen*vec4(uv*2.-1.,z*2.-1.,1.);
+    place/=place.w;
+    float beyond=smoothstep(-.36,-.27,place.z);
+    float street=smoothstep(4.5,5.4,place.z)*torch.z;
+    // Unlit rooms keep only what glows by itself: signs, keys, indicators.
+    float high=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b));
+    float lamp=smoothstep(.34,.72,(high-low)/max(high,.02))*smoothstep(.2,.52,high);
+    // A phone screen lights the two or three metres in front of it.
+    vec2 q=p*vec2(pixel.y/pixel.x,1.);
+    float reach=exp(-dot(q,q)*5.2)/(1.+.34*distance*distance);
+    float off=haunt.x*(1.-.8*street);
+    float hall=mix(1.,.012+.2*reach*torch.x,smoothstep(0.,1.,off));
+    float cabin=mix(.018+.1*reach*torch.x,1.,haunt.y*haunt.y);
+    // A ceiling panel that is out is just another grey tile.
+    c=mix(c,min(c,vec3(.62)),beyond*off*(1.-lamp));
+    float level=mix(cabin,hall,beyond);
+    c*=mix(level,max(level,.72),lamp);
+    float grey=dot(c,phoneLuma);
+    c=mix(c,vec3(grey)*vec3(.9,1.03,1.02),(.16+.3*haunt.z)*(1.-lamp));
+    c*=1.-(.35+.75*haunt.z)*smoothstep(.12,.95,r2)*.8;
+  }
   // Veiling reflection in dark tones, then a soft knee before sensor clip.
   float luma=dot(c,phoneLuma);
   // In the recording the pure colour of the indicator still holds in
@@ -286,7 +312,7 @@ export function cameraFilm(renderer) {
     plate:{value:source.texture},defocus:{value:defocus.texture},depth:{value:source.depthTexture},radiance:{value:halo.texture},
     pixel:{value:new THREE.Vector2(1,1)},exposure:{value:new THREE.Vector3(1,1,1)},shutter:{value:mu},
     frame:{value:0},night:{value:0},soft:{value:0},gate:{value:0},outdoor:{value:0},focus:{value:0},
-    blur:{value:0},distortion:{value:0},reduction:{value:1},fine:{value:true},poster:{value:false}
+    blur:{value:0},distortion:{value:0},reduction:{value:1},haunt:{value:new THREE.Vector4(0,1,0,0)},torch:{value:new THREE.Vector3()},fine:{value:true},poster:{value:false}
   };
   const downsample=screen(quad,reduce,{plate:uniforms.plate});
   const combine=screen(quad,phone,uniforms);
@@ -309,7 +335,7 @@ export function cameraFilm(renderer) {
     mu.multiply(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
   }
 
-  return (scene,camera,{q,t,mode,f,lift})=>{
+  return (scene,camera,{q,t,mode,f,lift,haunted})=>{
     const replay=mode==='replay';
     const u=uniforms;
     renderer.getDrawingBufferSize(size);
@@ -373,6 +399,12 @@ export function cameraFilm(renderer) {
       balance(t,u.exposure.value);
       velocity(t,camera,lift);
     } else u.exposure.value.setScalar(1);
+    if(haunted) {
+      const {dark,power,dread}=haunted;
+      u.haunt.value.set(dark,power,dread,1);
+      u.torch.value.set(Math.max(dark,1-power),0,f===1?1:0);
+      worldFromScreen.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
+    } else u.haunt.value.set(0,1,0,0);
     renderer.render(combine,flat);
   };
 }

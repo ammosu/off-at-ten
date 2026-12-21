@@ -351,10 +351,10 @@ const fragmentShader = `
   }`;
 
 const limit = T.MathUtils.clamp;
-function bodyMesh(fine,material) {
+function bodyMesh(fine,material,emptyHanded) {
   const shape=new Pattern(fine);
   wardrobe(shape);
-  portrait(shape);
+  portrait(shape,emptyHanded);
   return new T.Mesh(shape.geometry(),material);
 }
 
@@ -433,7 +433,8 @@ function leg(bones,side,{ankle,pitch,yaw}) {
   bones[id+2].makeRotationFromEuler(new T.Euler(pitch,yaw,0,'YXZ')).setPosition(ankle);
 }
 
-export function createFigure(parent) {
+// Without the phone both arms hang and the figure simply stands there.
+export function createFigure(parent, {emptyHanded=false}={}) {
   const bones=Array.from({length:J.count},()=>new T.Matrix4());
   const uniforms = {
     pose:{value:bones},inside:{value:0},night:{value:0},screen:{value:V()},
@@ -444,7 +445,7 @@ export function createFigure(parent) {
   });
   const body = new T.LOD();
   body.name = 'Visitor · reflections only';
-  const detailed=bodyMesh(true,material), distant=bodyMesh(false,material);
+  const detailed=bodyMesh(true,material,emptyHanded), distant=bodyMesh(false,material,emptyHanded);
   body.addLevel(detailed,0);
   body.addLevel(distant,5);
   const contact=footContact(body,bones);
@@ -507,7 +508,7 @@ export function createFigure(parent) {
     uniforms.crouch.value=crouch;
     uniforms.blink.value=fade(.103,.019,Math.abs((t+.637)%4.123-2.452));
     uniforms.inside.value=fade(.34,-.72,pose.z)*fade(1.16,.75,Math.abs(pose.x));
-    uniforms.night.value=fade(2,.5,Math.abs(ground))*fade(-1.3,2,pose.z);
+    uniforms.night.value=emptyHanded?frame.gloom??.8:fade(2,.5,Math.abs(ground))*fade(-1.3,2,pose.z);
 
     const step = Math.sin(phase*PI*2)*speed;
     const swing = Math.cos(phase*PI*2)*speed*forward;
@@ -543,7 +544,7 @@ export function createFigure(parent) {
     const chin=V(0,1.383,-.012).applyMatrix4(spine);
     const gaze=glance(frame,reach&&{at:local(reach.wrist),amount:reach.amount},chin);
     bones[J.head].makeRotationFromEuler(new T.Euler(
-      -.094-.221*drop+.189*look-.085*pan+gaze.pitch, -.82*phone.x+.011*step+gaze.yaw, -.027-.009*step,'YXZ')).setPosition(chin);
+      emptyHanded?.02+pose.pitch*rad:-.094-.221*drop+.189*look-.085*pan+gaze.pitch, emptyHanded?0:-.82*phone.x+.011*step+gaze.yaw, emptyHanded?.13:-.027-.009*step,'YXZ')).setPosition(chin);
     uniforms.lightAxis.value.set(0,0,1).transformDirection(handset);
     const right=V(...wristSocket).applyMatrix4(handset);
     const hang=hangingArm(shoulderOf(bones,-1),V(-.087,.833,0).applyMatrix4(hips),motion);
@@ -570,7 +571,15 @@ export function createFigure(parent) {
     // The filming elbow stays in by the ribs. The free one bends behind
     // the line of the arm. Back and down is square to every reach from
     // the thigh to a button, so the elbow never flips over on the way.
-    arm(bones,1,right,root,V(.25,-1,.1));
+    if(emptyHanded) {
+      // Solve the same hanging arm on the other side of a mirrored torso.
+      const flip=V(-1,1,1), shoulder=shoulderOf(bones,1).multiply(flip);
+      const other=hangingArm(shoulder,V(.087,.833,0).applyMatrix4(hips).multiply(flip),{phase:0,speed:0,forward:1});
+      const {x:qx,y:qy,z:qz,w:qw}=other.turn;
+      bones[J.phone].makeRotationFromQuaternion(new T.Quaternion(qx,-qy,-qz,qw)).setPosition(other.wrist.multiply(flip));
+      uniforms.screen.value.set(0,-9,0);
+      arm(bones,1,other.wrist,root,other.pole.multiply(flip));
+    } else arm(bones,1,right,root,V(.25,-1,.1));
     arm(bones,-1,left,root,hang.pole.lerp(V(-.21,-.71,.67),fade(0,.35,amount)));
     leg(bones,-1,a);
     leg(bones,1,b);

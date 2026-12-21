@@ -23,6 +23,12 @@ const en = {
   move:'Move', look:'Drag or use arrows to look', use:'Press', down:'Call down', up:'Call up', close:'Close doors', open:'Open doors',
   phone:'Intercom', closer:'Step closer', beam:'Doors held open', car:'Lift', hall:'Lobby', street:'Street',
   accepted:'Call registered', connected:'Intercom test', selected:'Selected',
+  late:'Stay Late',
+  late_:{start:'Everyone else has gone. Take the lift down to 1 and go home.',
+    four:'I didn’t press 4.',phone:'Who is calling the lift?',
+    mirror:'That isn’t how I’m standing.',behind:'Someone is behind me.',glass:'Something is wrong in the mirror.',
+    ten1:'This is still ten.',ten2:'Ten again.',ten3:'Better not to get out.',home:'One. Really one, this time.'},
+  ending:['You got off work.','The one in the mirror is still up there.'],
   digit:f=>'Floor '+f, goto:f=>'Go to '+f
 };
 const zh = {
@@ -50,6 +56,12 @@ const zh = {
   move:'移動', look:'拖曳或用方向鍵環顧四周', use:'操作', down:'呼叫下樓', up:'呼叫上樓', close:'關門', open:'開門',
   phone:'對講機', closer:'請靠近一點', beam:'門口有人，暫緩關門', car:'電梯內', hall:'大廳', street:'街道',
   accepted:'已呼叫電梯', connected:'測試對講機', selected:'已選擇',
+  late:'獨自加班',
+  late_:{start:'大家都走了。搭電梯到 1 樓，回家吧。',
+    four:'我沒有按 4 樓。',phone:'誰會打電話到電梯裡？',
+    mirror:'我不是這樣站的。',behind:'背後有人。',glass:'鏡子裡不太對。',
+    ten1:'……這裡還是 10 樓。',ten2:'又是 10 樓。',ten3:'還是別出電梯好了。',home:'一樓。這次真的是一樓。'},
+  ending:['你下班了。','鏡子裡的那個人，還沒有。'],
   digit:f=>f+' 樓', goto:f=>'前往 '+f+' 樓'
 };
 export const copy={en,zh};
@@ -58,6 +70,7 @@ const paths={
   play:'<path d="M6 3.8v16.4L20 12Z" fill="currentColor" stroke="none"/>',
   restart:'<path d="M3.5 10A8.5 8.5 0 1 1 5 17M3.5 4v6h6"/>',
   pause:'<path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/>',
+  late:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
   explore:'<path d="M3 20V4h18v16M7 20V7l5-2v12l-5 3M17 20V7l-5-2"/>',
   tile:'<rect x="2" y="4" width="20" height="16" rx="1.5"/><path d="M12 2v20M5 8v8"/>',
   settings:'<path d="M3 6h8m5 0h5M3 12h2m5 0h11M3 18h10m5 0h3"/><circle cx="13.5" cy="6" r="2.35"/><circle cx="7.5" cy="12" r="2.35"/><circle cx="15.5" cy="18" r="2.35"/>',

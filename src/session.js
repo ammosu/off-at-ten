@@ -20,7 +20,7 @@ export const clipTime=t=>limit(number(t,0),0,50);
 export function launch(query,defaultQuality) {
   const get=k=>query.get(k);
   const flag=(k,d=false)=>!!number(get(k),d);
-  const mode=flag('explore')||get('view')==='explore'?'explore':
+  const mode=flag('explore')||flag('haunt')||get('view')==='explore'?'explore':
     query.has('cam')||query.has('floor')||query.has('liftY')?'view':
     flag('replay')||query.has('t')||query.has('freeze')||get('view')==='replay'?'replay':'title';
   const freeze=flag('freeze'), floor=level(get('floor'),10);
@@ -31,6 +31,7 @@ export function launch(query,defaultQuality) {
     mode,t,freeze,origin:get('origin')==='3'?3:10,hud:flag('hud',!freeze),
     quality:qualityIndex(get('q'),defaultQuality),fill:flag('fill'),
     fx:flag('fx',true),warm:flag('warm',true),
+    haunt:flag('haunt'),
     explore:{floor,carFloor,inside,door,closing:flag('closing'),freeze,
       x:number(get('x')),z:number(get('z')),yaw:number(get('yaw')),pitch:number(get('pitch'))},
     view:{floor,cam:get('cam')?.split(','),door,time:t,lift:level(get('lift'),floor),

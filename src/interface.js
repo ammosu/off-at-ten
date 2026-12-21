@@ -28,6 +28,7 @@ export function interfacePanel(prefs,api) {
       <div id="journeys">
         <button class="keycap primary" id="replay">${icon('play')}${tr('replay')}<small>0:50</small></button>
         <button class="keycap" id="explore">${icon('explore')}${tr('explore')}</button>
+        <button class="keycap" id="late">${icon('late')}${tr('late')}</button>
       </div>
       <button id="match">${icon('tile')}${tr('compare')}</button>
     </main>
@@ -49,6 +50,8 @@ export function interfacePanel(prefs,api) {
     <div id="walk" hidden>
       <div id="floor"><b></b><span></span></div>
       <i id="cross"></i><div id="tip" role="status" hidden></div>
+      <p id="whisper" aria-live="polite"></p>
+      <div id="ending" hidden><p></p><p></p></div>
       <div class="guide" id="key-guide" hidden>
         <span><kbd>WASD</kbd>${tr('move')}</span>${tr('look')}
         <span><kbd>E</kbd>${tr('use')}</span></div>
@@ -224,6 +227,7 @@ export function interfacePanel(prefs,api) {
   $('match').onclick=()=>{modal.querySelector('.warning').hidden=true;modal.showModal()};
   $('choose').onclick=()=>$('file').click();
   $('explore').onclick=()=>api.explore();
+  $('late').onclick=()=>api.stayLate();
   $('replay').onclick=()=>api.replay();
   function home() { video.release();api.title() }
   $('home').onclick=home;
@@ -321,6 +325,24 @@ export function interfacePanel(prefs,api) {
     tip.hidden=!html;
     if(tip.innerHTML!==html)tip.innerHTML=html;
   }
+  // Stay Late: a line of thought now and then, and the closing titles.
+  const whisper=$('whisper'), ending=$('ending');
+  function lateHUD(haunt){
+    deck.classList.toggle('late',!!haunt);
+    const line=haunt?.subtitle;
+    whisper.style.opacity=line?line.alpha:0;
+    const words=line?lang.late_[line.key]:whisper.textContent;
+    if(whisper.textContent!==words)whisper.textContent=words;
+    const end=haunt?.closing;
+    ending.hidden=!end;
+    if(!end)return;
+    ending.style.background='rgba(3,4,6,'+end.black+')';
+    [end.first,end.second].forEach((v,i)=>{
+      const p=ending.children[i];
+      p.style.opacity=v;
+      if(p.textContent!==lang.ending[i])p.textContent=lang.ending[i];
+    });
+  }
   function acknowledge(action,t){
     pressedAt=t;
     feedback=action;
@@ -328,7 +350,7 @@ export function interfacePanel(prefs,api) {
   function update(state,hover){
     const {mode,t,frozen}=state;
     if(mode!==previous)layout();
-    if(mode==='explore')walkHUD(state,hover);
+    if(mode==='explore'){walkHUD(state,hover);lateHUD(state.haunt)}
     if(mode!=='replay')return;
     if(lastPlay!==frozen){
       tag('play',frozen?'play':'pause',frozen?'play':'pause');

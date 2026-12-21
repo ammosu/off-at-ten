@@ -277,7 +277,8 @@ function grip(m) {
   }
 }
 
-function relaxed(m) {
+function relaxed(m, mirrored=false) {
+  const first=m.position.length/3, faces=m.index.length;
   // The free hand drops from the left cuff with the palm towards the
   // trouser seam. Its fingers curl progressively from index to little.
   const mm=rows=>rows.map(row=>row.map(x=>x*.001));
@@ -321,15 +322,20 @@ function relaxed(m) {
       z+Math.max(0,y)*(.022*curl-.033),w*r
     ]),V(0,0,1));
   }
+  if(!mirrored)return;
+  for(let i=first;i<m.position.length/3;i++)m.position[3*i]*=-1;
+  for(let i=faces;i<m.index.length;i+=3)
+    [m.index[i+1],m.index[i+2]]=[m.index[i+2],m.index[i+1]];
 }
 
-export function portrait(m) {
+export function portrait(m, emptyHanded=false) {
   m.bind(J.head,()=>{
     head(m);
     faceCover(m);
     cap(m);
   });
-  m.bind(J.phone,()=>{
+  if(emptyHanded)m.bind(J.phone,()=>relaxed(m,true));
+  else m.bind(J.phone,()=>{
     handset(m);
     grip(m);
   });

@@ -220,7 +220,7 @@ function synthesis() {
   const crank = cavity(676, 218), chain = band(775, 3240), guide = cavity(174, 49);
   const plate = band(86, 780), tick = band(570, 5200);
   const brakeShoe = cavity(172, 62), latch = cavity(580, 174);
-  let cableSkin = 0, tyreSkin = 0, hallAir = 0, fanAir = 0;
+  let cableSkin = 0, tyreSkin = 0, hallAir = 0, fanAir = 0, lateAir = 0;
   const sound = {
     // Keep mains harmonics locked while the air currents drift in speed.
     // The close line produces a slow beat between the ceiling fixtures.
@@ -293,6 +293,13 @@ function synthesis() {
         .14 * ring(t - .012, 1360, .005) + .24 * ring(u, 668, .009);
     }),
     // A local intercom acknowledgement only.
+    // Two bowed notes a few cycles apart, with breath through a long duct.
+    // The upper partials keep it audible on a phone loudspeaker.
+    dread: () => source(8, (t, n) => {
+      lateAir += .06 * (draft(n) - lateAir);
+      return .6 * tone(55, t) + .5 * tone(58.25, t) + .2 * tone(110.5, t) * (1 + tone(.125, t)) +
+        .1 * tone(233, t) * (1 - tone(.25, t)) + 5 * lateAir;
+    }, true),
     phone: () => source(.67, t => (.75 * tone(445, t) + tone(482, t)) *
       (pulse(t, .08, .02) + pulse(t - .25, .08, .02))),
     knock: () => source(.49, (t, n) => {
@@ -431,7 +438,7 @@ export class Soundscape {
       this.lobby = room(ctx, fx, returns, 'hall');
       // The air and the street pick up a little of the same stereo
       // reflection as a footfall. Keep the bulk of their level dry.
-      const ambient = ctx.createGain(), spill = ctx.createGain();
+      const ambient = this.ambient = ctx.createGain(), spill = ctx.createGain();
       ambient.gain.value = .87;
       spill.gain.value = .15;
       ambient.connect(master);
@@ -584,6 +591,26 @@ export class Soundscape {
     }
   }
 
+  // Stay Late: a low, slowly beating room tone under everything, and the odd
+  // sound with nobody to make it. Called straight after update().
+  haunt(night, cues = []) {
+    if (!this.ctx) return;
+    const silent = !night || this.paused || this.muted, l = this.layers;
+    // When the power goes, the fan and the tubes go with it.
+    this.hush = night && { fan: night.power ** 1.5, lamps: 1 - .92 * night.dark };
+    if (!night && !l.dread) return;
+    if (!silent) l.dread ??= { name: 'dread', bus: this.ambient, offset: 0 };
+    if (l.dread) this._layer(l.dread, silent ? 0 : .04 + .3 * night.dread ** 1.3, silent ? 1 : .8 + .2 * night.dread);
+    if (silent) return;
+    for (const { name, level, side } of cues) {
+      if (name === 'step') {
+        const i = this.lateStep = ((this.lateStep ?? 0) + 1) % 4;
+        this._play(this._buffer('marble')[i], .16 * level, .74, side);
+      } else if (name === 'phone') this._play(this._buffer('phone'), .11 * level, .93, side);
+      else if (name === 'relay') this._play(this._buffer('knock'), .15 * level, .72, side);
+    }
+  }
+
   update({ t, x, y, z, yaw = 0, lift, mode = 'explore', paused = false }, clock) {
     if (!this.ctx) return;
     this.now = clock ?? this.ctx.currentTime;
@@ -690,9 +717,9 @@ export class Soundscape {
       intensity += strength;
       bearing += pan(u, v) * strength;
     }
-    this._layer(l.lamps, room * .61 * (.72 + .35 * intensity), 1,
+    this._layer(l.lamps, (this.hush?.lamps ?? 1) * room * .61 * (.72 + .35 * intensity), 1,
       throughDoor(.37 * bearing / (.4 + intensity)));
-    this._layer(l.fan, .062 * audible * (cabin + (1 - cabin) * (.12 + .63 * lift.door)),
+    this._layer(l.fan, (this.hush?.fan ?? 1) * .062 * audible * (cabin + (1 - cabin) * (.12 + .63 * lift.door)),
       1 + .006 * Math.sin(.81 * t));
     const strain = Math.sin(lift.y * .93) + .38 * Math.sin(lift.y * 2.27);
     this._layer(l.drive, .135 * audible * Math.sqrt(speed) * (1 + .05 * strain),
